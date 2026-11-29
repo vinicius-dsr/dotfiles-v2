@@ -50,7 +50,7 @@ As cores **vêm do wallpaper**. O script `wallpaper` (ou **SUPER+CTRL+SPACE** / 
 abre a lista de `~/.config/wallpaper/` no fuzzel, troca o fundo e gera uma paleta Material You com o
 [matugen](https://github.com/InioX/matugen). A paleta é aplicada na hora em:
 
-kitty · waybar · fuzzel · rofi · bordas do Hyprland · hyprlock (cores e fundo) · cava · apps GTK (adw-gtk3)
+kitty · waybar · fuzzel · rofi · bordas e abas (SUPER+G) do Hyprland · hyprlock (cores e fundo) · cava · apps GTK (adw-gtk3)
 
 ```sh
 wallpaper                      # escolher pelo fuzzel

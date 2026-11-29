@@ -9,6 +9,11 @@ local ok, c = pcall(require, "hypr.colors")
 if not ok or type(c) ~= "table" then
   c = { active_border = "rgba(89b4faff)", active_border_2 = "rgba(89b4faff)", inactive_border = "rgba(595959aa)" }
 end
+-- Arquivo gerado por uma versão antiga do template pode não ter as cores das abas.
+c.tab_active = c.tab_active or "rgba(00000040)"
+c.tab_inactive = c.tab_inactive or "rgba(00000020)"
+c.tab_text = c.tab_text or "rgb(ffffff)"
+c.tab_text_inactive = c.tab_text_inactive or "rgba(ffffff90)"
 
 -- Refer to https://wiki.hypr.land/Configuring/Basics/Variables/
 hl.config({
@@ -122,6 +127,37 @@ hl.config({
 hl.config({
 	scrolling = {
 		fullscreen_on_one_column = true,
+	},
+})
+
+-- Abas dos grupos (SUPER+G): visual do Omarchy, com as cores do wallpaper.
+hl.config({
+	group = {
+		col = {
+			border_active = { colors = { c.active_border, c.active_border_2 }, angle = 45 },
+			border_inactive = c.inactive_border,
+		},
+
+		groupbar = {
+			font_size = 12,
+			font_family = "JetBrainsMono Nerd Font",
+			font_weight_active = "ultraheavy",
+			font_weight_inactive = "normal",
+			indicator_height = 1,
+			indicator_gap = 5,
+			height = 22,
+			gaps_in = 5,
+			gaps_out = 0,
+			text_color = c.tab_text,
+			text_color_inactive = c.tab_text_inactive,
+			col = {
+				active = c.tab_active,
+				inactive = c.tab_inactive,
+			},
+			gradients = true,
+			gradient_rounding = 0,
+			gradient_round_only_edges = false,
+		},
 	},
 })
 
