@@ -1,0 +1,49 @@
+# Pacotes oficiais (pacman). Uma por linha; linhas com # são ignoradas.
+base-devel
+git
+# Hyprland e ecossistema
+hyprland
+hyprlock
+hypridle
+hyprpicker
+xdg-desktop-portal-hyprland
+xdg-desktop-portal-gtk
+qt5-wayland
+qt6-wayland
+polkit-gnome
+# Apps do rice
+kitty
+fish
+waybar
+fuzzel
+rofi
+swaybg
+mako
+neovim
+fastfetch
+cava
+btop
+nautilus
+librewolf
+# Áudio, mídia, brilho
+pipewire
+pipewire-pulse
+wireplumber
+pamixer
+pavucontrol
+playerctl
+brightnessctl
+# Captura e clipboard
+grim
+slurp
+satty
+wl-clipboard
+cliphist
+# Rede
+networkmanager
+network-manager-applet
+# Fontes
+ttf-jetbrains-mono
+ttf-jetbrains-mono-nerd
+noto-fonts
+noto-fonts-emoji

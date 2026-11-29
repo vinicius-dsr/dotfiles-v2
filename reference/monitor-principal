@@ -1,0 +1,18 @@
+#!/bin/bash
+# Uso: monitor-principal hdmi | notebook
+f=~/.local/state/omarchy/monitor-workspaces
+
+case "$1" in
+  hdmi)     alvo="Dell Inc. DELL P2419H 7ST0F53" ;;
+  notebook) alvo="AU Optronics 0x61ED" ;;
+  *) echo "Uso: monitor-principal hdmi|notebook"; exit 1 ;;
+esac
+
+grep -qF "$alvo" "$f" || { echo "Monitor '$alvo' não está em $f"; exit 1; }
+
+awk -F'\t' -v alvo="$alvo" 'BEGIN{OFS="\t"}
+  NR==FNR { if ($3 == alvo) old = $1; next }
+  { if ($3 == alvo) $1 = 0; else if ($1 == "0") $1 = old; print }' "$f" "$f" > "$f.tmp" && mv "$f.tmp" "$f"
+
+hyprctl reload >/dev/null
+hyprctl monitors | grep -E "^Monitor|active workspace"

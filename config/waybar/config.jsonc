@@ -1,0 +1,110 @@
+{
+    "layer": "top",
+    "position": "top",
+    "spacing": 4,
+
+    "modules-left": [
+        "custom/arch",
+        "hyprland/workspaces",
+        "custom/sep",
+        "mpris"
+    ],
+    "modules-center": [],
+
+    "modules-right": [
+        "custom/cpucat",
+        "custom/sep",
+        "wireplumber",
+        "custom/sep",
+        "cpu",
+        "custom/sep",
+        "memory",
+        "custom/sep",
+        "disk",
+        "custom/sep",
+        "clock",
+        "custom/sep",
+        "tray"
+    ],
+
+    "hyprland/workspaces": {
+        "disable-scroll": true,
+        "all-outputs": false,
+        "warp-on-scroll": false,
+        "format": "{icon}",
+        "format-icons": { "1": "1", "2": "2", "3": "3", "4": "4", "5": "5", "6": "6", "7": "7", "8": "8", "9": "9", "10": "10", "11": "1", "12": "2", "13": "3", "14": "4", "15": "5", "16": "6", "17": "7", "18": "8", "19": "9", "20": "10", "21": "1", "22": "2", "23": "3", "24": "4", "25": "5", "26": "6", "27": "7", "28": "8", "29": "9", "30": "10", "31": "1", "32": "2", "33": "3", "34": "4", "35": "5", "36": "6", "37": "7", "38": "8", "39": "9", "40": "10" }
+    },
+
+    "custom/arch": {
+        "format": " arch",
+        "tooltip": false
+    },
+
+    "custom/cpucat": {
+        "exec": "~/.config/waybar/scripts/catloop.sh"
+    },
+
+    "hyprland/window": {
+        "max-length": 40,
+        "seperate-outputs": false
+    },
+
+    "mpris": {
+        "format": " {artist} - {title}",
+        "format-paused": "󰐊 {artist} - {title}",
+        "max-length": 45,
+        "tooltip": true
+    },
+
+    "wireplumber": {
+        "format": "Vol: {volume}%",
+        "format-muted": "Muted",
+        "on-click": "pavucontrol"
+    },
+
+    "tray": {
+        "spacing": 10
+    },
+
+    "clock": {
+        "format-alt": "{:%Y-%m-%d}"
+    },
+
+    "cpu": {
+        "format": "CPU: {usage}%",
+        "tooltip": false
+    },
+
+    "memory": {
+        "format": "Ram: {used}GiB"
+    },
+
+    "disk": {
+        "interval": 1,
+        "path": "/",
+        "format": "Disk: {free}"
+    },
+
+    "battery": {
+        "states": {
+            "good": 95,
+            "warning": 30,
+            "critical": 15
+        },
+        "format": "Bat: {capacity}% {icon} {time}",
+        "format-plugged": "{capacity}% ",
+        "format-alt": "Bat {capacity}%",
+        "format-time": "{H}:{M}",
+        "format-icons": ["", "", "", "", ""]
+    },
+
+    "network": {
+        "format": "Connected",
+        "format-disconnected": "Disconnected ⚠"
+    },
+
+    "custom/sep": {
+        "format": "|",
+        "interval": "once"
+    }
+}

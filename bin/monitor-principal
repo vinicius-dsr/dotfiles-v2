@@ -1,0 +1,21 @@
+#!/bin/bash
+# Uso: monitor-principal hdmi | notebook
+# Define qual monitor fica com os workspaces 1-10 (bloco 0).
+# O estado é lido por ~/.config/hypr/workspaces.lua.
+f="${XDG_STATE_HOME:-$HOME/.local/state}/hypr-ws/monitor-workspaces"
+
+case "$1" in
+  hdmi)     alvo="Dell Inc. DELL P2419H 7ST0F53" ;;
+  notebook) alvo="AU Optronics 0x61ED" ;;
+  *) echo "Uso: monitor-principal hdmi|notebook"; exit 1 ;;
+esac
+
+[ -f "$f" ] || { echo "Arquivo $f não existe ainda: inicie o Hyprland com os dois monitores conectados uma vez."; exit 1; }
+grep -qF "$alvo" "$f" || { echo "Monitor '$alvo' não está em $f (conecte-o uma vez com o Hyprland aberto)"; exit 1; }
+
+awk -F'\t' -v alvo="$alvo" 'BEGIN{OFS="\t"}
+  NR==FNR { if ($3 == alvo) old = $1; next }
+  { if ($3 == alvo) $1 = 0; else if ($1 == "0") $1 = old; print }' "$f" "$f" > "$f.tmp" && mv "$f.tmp" "$f"
+
+hyprctl reload >/dev/null
+hyprctl monitors | grep -E "^Monitor|active workspace"

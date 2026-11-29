@@ -1,0 +1,3 @@
+config/hypr/local.lua
+*.bak
+*.tmp

@@ -1,0 +1,10 @@
+#!/bin/bash
+# Menu de energia com fuzzel (SUPER + ESC).
+escolha=$(printf '󰌾  Bloquear\n󰤄  Suspender\n󰍃  Sair do Hyprland\n󰜉  Reiniciar\n󰐥  Desligar\n' | fuzzel --dmenu --prompt 'Sistema: ' --lines 5)
+case "$escolha" in
+  *Bloquear)  loginctl lock-session ;;
+  *Suspender) systemctl suspend ;;
+  *Sair*)     hyprctl dispatch 'hl.dsp.exit()' ;;
+  *Reiniciar) systemctl reboot ;;
+  *Desligar)  systemctl poweroff ;;
+esac
