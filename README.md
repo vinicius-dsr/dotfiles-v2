@@ -39,8 +39,30 @@ quando quiser. Como são symlinks, editar `~/.config/...` já edita o repo: é s
 | `config/hypr/hyprlock.conf` / `hypridle.conf` | Tela de bloqueio; bloqueia aos 5 min, suspende aos 15 |
 | `bin/monitor-principal` | `monitor-principal hdmi\|notebook`: decide quem fica com os workspaces 1-10 |
 | `bin/menu-sistema` | Menu de energia (SUPER+ESC) |
+| `bin/wallpaper` | Troca o wallpaper e gera as cores (matugen) |
+| `config/matugen/` | Templates de cores de todos os apps |
 | `reference/` | Cópia das configs do Omarchy, só para consulta |
 | `config/hypr/local.lua` | (opcional, fora do git) ajustes só desta máquina |
+
+## Cores dinâmicas (matugen)
+
+As cores **vêm do wallpaper**. O script `wallpaper` (ou **SUPER+CTRL+SPACE** / **SUPER+CTRL+W**)
+abre a lista de `~/.config/wallpaper/` no fuzzel, troca o fundo e gera uma paleta Material You com o
+[matugen](https://github.com/InioX/matugen). A paleta é aplicada na hora em:
+
+kitty · waybar · fuzzel · rofi · bordas do Hyprland · hyprlock (cores e fundo) · cava · apps GTK (adw-gtk3)
+
+```sh
+wallpaper                      # escolher pelo fuzzel
+wallpaper ~/Imagens/foto.jpg   # qualquer imagem
+wallpaper --light foto.jpg     # tema claro
+```
+
+- Templates: `config/matugen/templates/`. A config com os arquivos de saída fica em `config/matugen/config.toml`.
+- Os arquivos gerados (`colors-matugen.*`, `hypr/colors.lua`, `cava/config`, `gtk-*/colors.css`) ficam
+  fora do git. O `install.sh` gera tudo na primeira vez, e quem não tiver o arquivo cai no tema original.
+- O wallpaper atual fica gravado em `~/.local/state/wallpaper/current` e volta no próximo login.
+- O Neovim continua com o `tokyonight`.
 
 ## Workspaces por monitor
 
@@ -69,6 +91,7 @@ ele fica com o bloco 1-10; `monitor-principal hdmi` passa esse bloco para o Dell
 | PRINT ou ALT+Z | Captura de região (satty) |
 | SUPER+CTRL+L | Bloquear (hyprlock) |
 | SUPER+ESC | Menu de energia |
+| SUPER+CTRL+SPACE ou SUPER+CTRL+W | Trocar wallpaper e cores |
 | ALT+[ / ALT+] | Volume |
 
 **Ficaram de fora**, porque dependem do shell e dos menus do Omarchy: menu do Omarchy, temas,

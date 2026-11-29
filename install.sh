@@ -55,6 +55,20 @@ cp -u "$DOTFILES"/config/waybar/scripts/fonts/*.ttf "$HOME/.local/share/fonts/"
 chmod +x "$DOTFILES"/config/waybar/scripts/*.sh
 fc-cache -f >/dev/null
 
+# ---------------------------------------------------------------- cores do wallpaper
+# Gera as cores de todos os apps (matugen). Na reinstalação, mantém o wallpaper atual.
+info "Gerando as cores a partir do wallpaper"
+STATE="${XDG_STATE_HOME:-$HOME/.local/state}/wallpaper"
+WALL="$DOTFILES/config/wallpaper/starwars.png"
+MODE=dark
+if [ -s "$STATE/current" ] && [ -f "$(cat "$STATE/current")" ]; then WALL="$(cat "$STATE/current")"; fi
+if [ -s "$STATE/mode" ]; then MODE="$(cat "$STATE/mode")"; fi
+if [ "$MODE" = light ]; then
+  "$DOTFILES/bin/wallpaper" --light "$WALL"
+else
+  "$DOTFILES/bin/wallpaper" "$WALL"
+fi
+
 # ---------------------------------------------------------------- login sem tela de login
 info "Configurando login pelo TTY (Hyprland abre sozinho no tty1)"
 touch "$HOME/.bash_profile"

@@ -1,0 +1,12 @@
+/* Gerado pelo matugen a partir do wallpaper: não edite, rode `wallpaper`. */
+@define-color bg    {{colors.surface.default.hex}};
+@define-color fg    {{colors.on_surface.default.hex}};
+@define-color blk   {{colors.surface_container_high.default.hex}};
+@define-color brblk {{colors.outline_variant.default.hex}};
+@define-color white {{colors.on_surface.default.hex}};
+@define-color red   {{colors.error.default.hex}};
+@define-color cyn   {{colors.primary.default.hex}};
+@define-color mag   {{colors.tertiary.default.hex}};
+@define-color grn   {{colors.secondary.default.hex}};
+@define-color blu   {{colors.primary_fixed_dim.default.hex}};
+@define-color ylw   {{colors.tertiary_fixed_dim.default.hex}};

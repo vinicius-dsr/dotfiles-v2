@@ -28,6 +28,8 @@ bind("SUPER + ALT + SPACE", "Lançador de apps", launcher)
 bind("SUPER + ESCAPE", "Menu do sistema", "menu-sistema")
 bind("SUPER + CTRL + L", "Bloquear sistema", "hyprlock")
 bind("SUPER + SHIFT + SPACE", "Mostrar/ocultar barra", "pkill -SIGUSR1 waybar")
+bind("SUPER + CTRL + SPACE", "Trocar wallpaper (e cores)", "wallpaper")
+bind("SUPER + CTRL + W", "Trocar wallpaper (e cores)", "wallpaper")
 
 ---------------- Janelas ----------------
 bind("SUPER + W", "Fechar janela", hl.dsp.window.close())

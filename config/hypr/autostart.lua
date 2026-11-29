@@ -1,6 +1,16 @@
+-- Wallpaper atual: gravado pelo script `wallpaper` em ~/.local/state/wallpaper/current.
+local home = os.getenv("HOME") or ""
+local function current_wallpaper()
+  local f = io.open(home .. "/.local/state/wallpaper/current")
+  local path = f and f:read("l")
+  if f then f:close() end
+  if path and path ~= "" then return path end
+  return home .. "/.config/wallpaper/starwars.png"
+end
+
 hl.on("hyprland.start", function()
   hl.exec_cmd("waybar")
-  hl.exec_cmd("swaybg -i " .. (os.getenv("HOME") or "") .. "/.config/wallpaper/starwars.png -m fill")
+  hl.exec_cmd("swaybg -m fill -i '" .. current_wallpaper():gsub("'", "'\\''") .. "'")
   hl.exec_cmd("hypridle")
   hl.exec_cmd("/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1")
   hl.exec_cmd("nm-applet --indicator")

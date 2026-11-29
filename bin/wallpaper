@@ -1,0 +1,40 @@
+#!/bin/bash
+# Troca o wallpaper e gera as cores de todos os apps a partir dele (matugen).
+#   wallpaper                -> escolhe pelo fuzzel entre ~/.config/wallpaper/*
+#   wallpaper arquivo.jpg    -> usa esse arquivo
+#   wallpaper --light ...    -> tema claro
+set -euo pipefail
+
+dir="$HOME/.config/wallpaper"
+state="${XDG_STATE_HOME:-$HOME/.local/state}/wallpaper"
+mode=dark
+if [ "${1:-}" = "--light" ]; then mode=light; shift; fi
+
+if [ -n "${1:-}" ]; then
+  img="$(realpath "$1")"
+else
+  escolha=$(find "$dir" -maxdepth 1 -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) -printf '%f\n' | sort | fuzzel --dmenu --prompt 'Wallpaper: ') || exit 0
+  [ -n "$escolha" ] || exit 0
+  img="$dir/$escolha"
+fi
+[ -f "$img" ] || { echo "Arquivo não encontrado: $img"; exit 1; }
+
+mkdir -p "$state"
+printf '%s\n' "$img" > "$state/current"
+printf '%s\n' "$mode" > "$state/mode"
+
+matugen image "$img" --mode "$mode" --prefer saturation --quiet
+
+# Aplica nos apps abertos (só dentro do Hyprland).
+if [ -n "${WAYLAND_DISPLAY:-}" ]; then
+  pkill -x swaybg || true
+  setsid -f swaybg -m fill -i "$img" >/dev/null 2>&1
+  pkill -USR2 -x waybar || true                         # recarrega o CSS
+  pkill -USR1 -x kitty || true                          # recarrega a config
+  gsettings set org.gnome.desktop.interface gtk-theme '' 2>/dev/null || true
+  gsettings set org.gnome.desktop.interface gtk-theme "adw-gtk3-$mode" 2>/dev/null || true
+  gsettings set org.gnome.desktop.interface color-scheme "prefer-$mode" 2>/dev/null || true
+  hyprctl reload >/dev/null                              # bordas
+  pkill -USR1 -x cava || true
+fi
+echo "Wallpaper: $img ($mode)"

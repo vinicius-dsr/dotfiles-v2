@@ -3,6 +3,13 @@
 ---- LOOK AND FEEL ----
 -----------------------
 
+-- Cores das bordas: geradas do wallpaper pelo matugen em hypr/colors.lua
+-- (rode `wallpaper`). Sem o arquivo, usa o azul original do rice.
+local ok, c = pcall(require, "hypr.colors")
+if not ok or type(c) ~= "table" then
+  c = { active_border = "rgba(89b4faff)", active_border_2 = "rgba(89b4faff)", inactive_border = "rgba(595959aa)" }
+end
+
 -- Refer to https://wiki.hypr.land/Configuring/Basics/Variables/
 hl.config({
 	general = {
@@ -12,8 +19,8 @@ hl.config({
 		border_size = 2,
 
 		col = {
-			active_border = { colors = { "rgba(89b4faff)" }, angle = 45 },
-			inactive_border = "rgba(595959aa)",
+			active_border = { colors = { c.active_border, c.active_border_2 }, angle = 45 },
+			inactive_border = c.inactive_border,
 		},
 
 		-- Set to true to enable resizing windows by clicking and dragging on borders and gaps

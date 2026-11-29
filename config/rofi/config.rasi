@@ -1,3 +1,6 @@
+/* Cores geradas do wallpaper pelo matugen (rode `wallpaper`). */
+@import "colors-matugen.rasi"
+
 configuration {
     modes: "drun";
     sorting-method: "normal";
@@ -11,7 +14,7 @@ configuration {
 * {
     font: "JetBrains Mono 11";
     background-color: transparent;
-    text-color: #6C6C6D;
+    text-color: @on-surface-variant;
 
     margin: 0px;
     padding: 0px;
@@ -26,16 +29,16 @@ window {
     border-radius: 12px;
     border: 0px;
 
-    background-color: #0D0B0A;
+    background-color: @surface;
 }
 
 mainbox {
     padding: 8px;
-    background-color: #0D0B0A;
+    background-color: @surface;
 }
 
 inputbar {
-    background-color: #14110E;
+    background-color: @surface-container;
     border-radius: 6px;
     border: 0px;
 
@@ -44,19 +47,19 @@ inputbar {
 }
 
 prompt {
-    text-color: #B0B0B2;
+    text-color: @on-surface;
     background-color: transparent;
 }
 
 entry {
-    text-color: #6C6C6D;
+    text-color: @on-surface-variant;
     placeholder: "search";
-    placeholder-color: #6C6C6D;
+    placeholder-color: @on-surface-variant;
     background-color: transparent;
 }
 
 listview {
-    background-color: #0D0B0A;
+    background-color: @surface;
     margin: 8px 0 0;
 
     columns: 1;
@@ -72,34 +75,34 @@ element {
 }
 
 element normal.normal {
-    background-color: #0D0B0A;
-    text-color: #6C6C6D;
+    background-color: @surface;
+    text-color: @on-surface-variant;
 }
 
 element alternate.normal {
-    background-color: #0D0B0A;
-    text-color: #6C6C6D;
+    background-color: @surface;
+    text-color: @on-surface-variant;
 }
 
 element normal.urgent {
-    background-color: #2E2A27;
-    text-color: #B0B0B2;
+    background-color: @surface-container-highest;
+    text-color: @on-surface;
 }
 
 element normal.active {
-    background-color: #0D0B0A;
-    text-color: #6C6C6D;
+    background-color: @surface;
+    text-color: @on-surface-variant;
 }
 
 element selected.normal,
 element selected.active {
-    background-color: #14110E;
-    text-color: #B0B0B2;
+    background-color: @surface-container;
+    text-color: @on-surface;
 }
 
 element selected.urgent {
-    background-color: #2E2A27;
-    text-color: #B0B0B2;
+    background-color: @surface-container-highest;
+    text-color: @on-surface;
 }
 
 element-icon {
@@ -118,10 +121,10 @@ message {
     border-radius: 8px;
     border: 0px;
 
-    background-color: #0D0B0A;
+    background-color: @surface;
 }
 
 textbox {
     padding: 8px 16px;
-    background-color: #0D0B0A;
+    background-color: @surface;
 }

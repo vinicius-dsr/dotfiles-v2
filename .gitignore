@@ -1,3 +1,13 @@
 config/hypr/local.lua
 *.bak
 *.tmp
+# Gerados pelo matugen a partir do wallpaper (script `wallpaper`)
+config/kitty/colors-matugen.conf
+config/waybar/colors-matugen.css
+config/fuzzel/colors-matugen.ini
+config/rofi/colors-matugen.rasi
+config/hypr/colors.lua
+config/hypr/hyprlock-colors.conf
+config/cava/config
+config/gtk-3.0/colors.css
+config/gtk-4.0/colors.css

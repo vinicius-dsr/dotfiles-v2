@@ -24,6 +24,9 @@ fastfetch
 cava
 btop
 nautilus
+# Cores dinâmicas a partir do wallpaper
+matugen
+adw-gtk-theme
 librewolf
 # Áudio, mídia, brilho
 pipewire
@@ -45,5 +48,6 @@ network-manager-applet
 # Fontes
 ttf-jetbrains-mono
 ttf-jetbrains-mono-nerd
+ttf-iosevka-nerd
 noto-fonts
 noto-fonts-emoji

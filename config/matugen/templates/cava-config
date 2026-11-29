@@ -1,3 +1,4 @@
+# Gerado pelo matugen (template: ~/.config/matugen/templates/cava-config)
 ## Configuration file for CAVA. Default values are commented out. Use either ';' or '#' for commenting.
 
 [general]
@@ -86,9 +87,9 @@ method = ncurses
 # or remain commented out. 1 = on, 0 = off. Warning: for certain terminal emulators cava will
 # not able to restore color definitions on exit, simply restart your terminal to restore colors.
 gradient = 1
-gradient_color_1 = '#7aa2f7'
-gradient_color_2 = '#7dcfff'
-gradient_color_3 = '#bb9af7'
-gradient_color_4 = '#9ece6a'
-gradient_color_5 = '#e0af68'
+gradient_color_1 = '{{colors.primary.default.hex}}'
+gradient_color_2 = '{{colors.primary_fixed_dim.default.hex}}'
+gradient_color_3 = '{{colors.tertiary.default.hex}}'
+gradient_color_4 = '{{colors.secondary.default.hex}}'
+gradient_color_5 = '{{colors.tertiary_fixed_dim.default.hex}}'
 
