@@ -14,7 +14,7 @@ do Omarchy**, sem depender do Omarchy.
 2. Reinicie, entre no TTY e rode:
    ```sh
    sudo pacman -S --needed git
-   git clone https://github.com/<seu-usuario>/dotfiles.git ~/dotfiles
+   git clone https://github.com/vinicius-dsr/dotfiles-v2.git ~/dotfiles
    ~/dotfiles/install.sh
    sudo reboot
    ```
