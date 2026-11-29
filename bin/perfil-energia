@@ -1,0 +1,16 @@
+#!/bin/bash
+# Alterna o perfil de energia: economia -> equilibrado -> desempenho.
+atual=$(powerprofilesctl get)
+mapfile -t perfis < <(powerprofilesctl list | sed -n 's/^[* ]*\([a-z-]*\):$/\1/p' | sort -u)
+ordem=(power-saver balanced performance)
+proximo=power-saver
+for i in "${!ordem[@]}"; do
+  if [ "${ordem[$i]}" = "$atual" ]; then proximo="${ordem[$(( (i + 1) % 3 ))]}"; fi
+done
+# Pula o "performance" se o hardware não tiver.
+if ! printf '%s\n' "${perfis[@]}" | grep -qx "$proximo"; then proximo=power-saver; fi
+powerprofilesctl set "$proximo"
+case "$proximo" in
+  power-saver) nome="Economia" ;; balanced) nome="Equilibrado" ;; performance) nome="Desempenho" ;;
+esac
+notify-send -a energia -t 2000 "Perfil de energia" "$nome"

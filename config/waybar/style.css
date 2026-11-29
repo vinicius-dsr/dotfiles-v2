@@ -129,3 +129,18 @@ button:hover {
   padding-left: 8px;
   padding-right: 8px;
 }
+
+/* Dispositivos */
+#network, #bluetooth, #backlight, #power-profiles-daemon {
+    padding: 0 6px;
+}
+#network { color: @blu; }
+#network.disconnected { color: @red; background-color: transparent; }
+#bluetooth { color: @cyn; }
+#bluetooth.off, #bluetooth.disabled { color: @brblk; }
+#backlight { color: @ylw; }
+#power-profiles-daemon { color: @grn; }
+#power-profiles-daemon.performance { color: @red; }
+#battery.charging, #battery.plugged { color: @grn; }
+#battery.warning:not(.charging) { color: @ylw; }
+#battery.critical:not(.charging) { color: @red; }

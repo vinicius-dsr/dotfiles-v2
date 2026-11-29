@@ -39,6 +39,8 @@ quando quiser. Como são symlinks, editar `~/.config/...` já edita o repo: é s
 | `config/hypr/hyprlock.conf` / `hypridle.conf` | Tela de bloqueio; bloqueia aos 5 min, suspende aos 15 |
 | `bin/monitor-principal` | `monitor-principal hdmi\|notebook`: decide quem fica com os workspaces 1-10 |
 | `bin/menu-sistema` | Menu de energia (SUPER+ESC) |
+| `bin/tui` | Abre/fecha Wi-Fi, Bluetooth, áudio e btop em janela flutuante |
+| `bin/perfil-energia`, `bin/bateria-baixa` | Perfil de energia e aviso de bateria |
 | `bin/wallpaper` | Troca o wallpaper e gera as cores (matugen) |
 | `config/matugen/` | Templates de cores de todos os apps |
 | `reference/` | Cópia das configs do Omarchy, só para consulta |
@@ -63,6 +65,22 @@ wallpaper --light foto.jpg     # tema claro
   fora do git. O `install.sh` gera tudo na primeira vez, e quem não tiver o arquivo cai no tema original.
 - O wallpaper atual fica gravado em `~/.local/state/wallpaper/current` e volta no próximo login.
 - O Neovim continua com o `tokyonight`.
+
+## Wi-Fi, Bluetooth, áudio e bateria
+
+Funcionam como os painéis do Omarchy: clique no ícone da waybar ou use o atalho. A janela abre
+flutuante no centro, e o mesmo atalho fecha.
+
+| Item | Waybar | Clique | Atalho | App |
+|---|---|---|---|---|
+| Wi-Fi | sinal + nome da rede | abre | SUPER+CTRL+N | `nmtui` |
+| Bluetooth | ícone + nº conectados | abre | SUPER+CTRL+B | `bluetui` |
+| Áudio | volume (rolar ajusta) | abre / botão direito = mudo | SUPER+CTRL+A | `wiremix` |
+| Brilho | % (rolar ajusta) | — | teclas de brilho | `brightnessctl` |
+| Bateria | %, cor por nível, tempo no tooltip | alterna o perfil de energia | SUPER+CTRL+P | `powerprofilesctl` |
+| Atividade | — | — | SUPER+SHIFT+T | `btop` |
+
+Quando a bateria chega a 10% descarregando, aparece um aviso (`bateria-baixa`).
 
 ## Workspaces por monitor
 
@@ -95,6 +113,6 @@ ele fica com o bloco 1-10; `monitor-principal hdmi` passa esse bloco para o Dell
 | ALT+[ / ALT+] | Volume |
 
 **Ficaram de fora**, porque dependem do shell e dos menus do Omarchy: menu do Omarchy, temas,
-painéis da barra (SUPER+CTRL+1..9, Áudio/Bluetooth/Rede), Bitwarden do omarchy-shell, ditado,
+painéis numerados da barra (SUPER+CTRL+1..9), Bitwarden do omarchy-shell, ditado,
 webapps (SUPER+SHIFT+A/E/Y…), emojis, gravação de tela, OCR e lembretes. Para recriar algum,
 adicione um `bind(...)` em `config/hypr/bindings.lua`.

@@ -14,13 +14,19 @@
     "modules-right": [
         "custom/cpucat",
         "custom/sep",
+        "network",
+        "bluetooth",
         "wireplumber",
+        "backlight",
         "custom/sep",
         "cpu",
         "custom/sep",
         "memory",
         "custom/sep",
         "disk",
+        "custom/sep",
+        "power-profiles-daemon",
+        "battery",
         "custom/sep",
         "clock",
         "custom/sep",
@@ -57,9 +63,13 @@
     },
 
     "wireplumber": {
-        "format": "Vol: {volume}%",
-        "format-muted": "Muted",
-        "on-click": "pavucontrol"
+        "format": "{icon} {volume}%",
+        "format-muted": "󰝟 mudo",
+        "format-icons": ["󰕿", "󰖀", "󰕾"],
+        "scroll-step": 5,
+        "on-click": "tui audio",
+        "on-click-right": "pamixer -t",
+        "tooltip-format": "{node_name}"
     },
 
     "tray": {
@@ -86,21 +96,48 @@
     },
 
     "battery": {
-        "states": {
-            "good": 95,
-            "warning": 30,
-            "critical": 15
-        },
-        "format": "Bat: {capacity}% {icon} {time}",
-        "format-plugged": "{capacity}% ",
-        "format-alt": "Bat {capacity}%",
-        "format-time": "{H}:{M}",
-        "format-icons": ["", "", "", "", ""]
+        "states": { "warning": 30, "critical": 15 },
+        "format": "{icon} {capacity}%",
+        "format-charging": "󰂄 {capacity}%",
+        "format-plugged": "󰚥 {capacity}%",
+        "format-icons": ["󰁺", "󰁼", "󰁾", "󰂀", "󰁹"],
+        "format-time": "{H}h{M}",
+        "tooltip-format": "{timeTo} · {power:.1f} W",
+        "on-click": "perfil-energia"
     },
 
     "network": {
-        "format": "Connected",
-        "format-disconnected": "Disconnected ⚠"
+        "format-wifi": "{icon} {essid}",
+        "format-ethernet": "󰈀 cabo",
+        "format-disconnected": "󰤮 offline",
+        "format-icons": ["󰤯", "󰤟", "󰤢", "󰤥", "󰤨"],
+        "max-length": 22,
+        "tooltip-format-wifi": "{essid} · {signalStrength}% · {ipaddr}",
+        "tooltip-format-ethernet": "{ifname} · {ipaddr}",
+        "on-click": "tui wifi"
+    },
+
+    "bluetooth": {
+        "format": "󰂯",
+        "format-disabled": "󰂲",
+        "format-off": "󰂲",
+        "format-connected": "󰂱 {num_connections}",
+        "tooltip-format-connected": "{device_enumerate}",
+        "tooltip-format-enumerate-connected": "{device_alias} {device_battery_percentage}%",
+        "on-click": "tui bluetooth"
+    },
+
+    "backlight": {
+        "format": "{icon} {percent}%",
+        "format-icons": ["󰃞", "󰃟", "󰃠"],
+        "on-scroll-up": "brightnessctl set 5%+",
+        "on-scroll-down": "brightnessctl set 5%-"
+    },
+
+    "power-profiles-daemon": {
+        "format": "{icon}",
+        "format-icons": { "default": "󰾅", "performance": "󰓅", "balanced": "󰾅", "power-saver": "󰾆" },
+        "tooltip-format": "Energia: {profile}"
     },
 
     "custom/sep": {

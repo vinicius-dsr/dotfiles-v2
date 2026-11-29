@@ -1,0 +1,13 @@
+#!/bin/bash
+# Abre (ou fecha, se já aberto) um app de terminal numa janela flutuante.
+# Uso: tui wifi|bluetooth|audio|atividade
+case "${1:-}" in
+  wifi)      cmd=(nmtui) ;;
+  bluetooth) cmd=(bluetui) ;;
+  audio)     cmd=(wiremix) ;;
+  atividade) cmd=(btop) ;;
+  *) echo "Uso: tui wifi|bluetooth|audio|atividade"; exit 1 ;;
+esac
+class="tui-$1"
+if pkill -f -- "--class $class " 2>/dev/null; then exit 0; fi
+exec setsid -f kitty --class "$class" -e "${cmd[@]}" >/dev/null 2>&1

@@ -21,7 +21,13 @@ bind("SUPER + SHIFT + B", "Navegador", browser)
 bind("SUPER + SHIFT + ALT + B", "Navegador (privado)", browser .. " --private-window")
 bind("SUPER + SHIFT + F", "Gerenciador de arquivos", files)
 bind("SUPER + SHIFT + N", "Editor", terminal .. " -e nvim")
-bind("SUPER + SHIFT + T", "Monitor de atividade", terminal .. " -e btop")
+bind("SUPER + SHIFT + T", "Monitor de atividade", "tui atividade")
+
+---------------- Dispositivos (janelas flutuantes; aperte de novo para fechar) ----------------
+bind("SUPER + CTRL + N", "Wi-Fi", "tui wifi")
+bind("SUPER + CTRL + B", "Bluetooth", "tui bluetooth")
+bind("SUPER + CTRL + A", "Áudio", "tui audio")
+bind("SUPER + CTRL + P", "Perfil de energia", "perfil-energia")
 bind("SUPER + SPACE", "Lançador de apps", launcher)
 bind("ALT + SPACE", "Lançador de apps", launcher)            -- do repo
 bind("SUPER + ALT + SPACE", "Lançador de apps", launcher)

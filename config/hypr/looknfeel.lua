@@ -130,6 +130,15 @@ hl.config({
 	},
 })
 
+-- Wi-Fi / Bluetooth / Áudio / btop abertos pelo script `tui`: flutuantes e centralizados.
+hl.window_rule({
+	name = "tui-flutuante",
+	match = { class = "^tui-.*$" },
+	float = true,
+	center = true,
+	size = { 900, 600 },
+})
+
 -- Abas dos grupos (SUPER+G): visual do Omarchy, com as cores do wallpaper.
 hl.config({
 	group = {

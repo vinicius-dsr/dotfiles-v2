@@ -85,8 +85,10 @@ for dm in gdm sddm lightdm lxdm ly greetd; do
 done
 
 # ---------------------------------------------------------------- serviços
-info "Ativando NetworkManager e áudio"
-sudo systemctl enable --now NetworkManager.service >/dev/null 2>&1 || warn "Não consegui ativar o NetworkManager"
+info "Ativando rede, bluetooth, perfis de energia e áudio"
+for svc in NetworkManager bluetooth power-profiles-daemon; do
+  sudo systemctl enable --now "$svc.service" >/dev/null 2>&1 || warn "Não consegui ativar o $svc"
+done
 systemctl --user enable pipewire.socket pipewire-pulse.socket wireplumber.service >/dev/null 2>&1 || true
 
 info "Pronto! Reinicie, entre com usuário e senha no TTY e o Hyprland abre."

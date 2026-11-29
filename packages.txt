@@ -42,9 +42,16 @@ slurp
 satty
 wl-clipboard
 cliphist
-# Rede
+# Rede (Wi-Fi pelo nmtui, que vem no networkmanager)
 networkmanager
-network-manager-applet
+# Bluetooth, áudio e energia (abertos pela waybar e por SUPER+CTRL+B/A/P)
+bluez
+bluez-utils
+bluetui
+wiremix
+power-profiles-daemon
+upower
+libnotify
 # Fontes
 ttf-jetbrains-mono
 ttf-jetbrains-mono-nerd
