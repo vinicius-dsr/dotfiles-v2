@@ -29,6 +29,7 @@
         "battery",
         "custom/sep",
         "clock",
+        "custom/notificacoes",
         "custom/sep",
         "tray"
     ],
@@ -138,6 +139,16 @@
         "format": "{icon}",
         "format-icons": { "default": "󰾅", "performance": "󰓅", "balanced": "󰾅", "power-saver": "󰾆" },
         "tooltip-format": "Energia: {profile}"
+    },
+
+    "custom/notificacoes": {
+        "exec": "notificacoes status",
+        "return-type": "json",
+        "interval": 30,
+        "signal": 8,
+        "on-click": "notificacoes dnd",
+        "on-click-right": "notificacoes historico",
+        "on-click-middle": "makoctl dismiss --all"
     },
 
     "custom/sep": {

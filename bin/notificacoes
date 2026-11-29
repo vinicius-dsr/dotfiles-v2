@@ -1,0 +1,44 @@
+#!/bin/bash
+# Notificações (mako).
+#   notificacoes dnd        liga/desliga o não perturbe
+#   notificacoes status     JSON para o módulo da waybar
+#   notificacoes historico  escolhe uma notificação antiga no fuzzel e a mostra de novo
+#   notificacoes acoes      escolhe pelo teclado uma ação da última notificação
+set -euo pipefail
+sinal=8   # mesmo "signal" do custom/notificacoes na waybar
+
+dnd_ligado() { makoctl mode 2>/dev/null | grep -qx do-not-disturb; }
+
+case "${1:-}" in
+  dnd)
+    makoctl mode -t do-not-disturb >/dev/null
+    pkill -RTMIN+$sinal -x waybar || true
+    if dnd_ligado; then
+      notify-send -u critical -t 2000 -a notificacoes "Não perturbe ligado" "Só notificações críticas vão aparecer."
+    else
+      notify-send -t 2000 -a notificacoes "Não perturbe desligado"
+    fi
+    ;;
+  status)
+    if dnd_ligado; then
+      echo '{"text": "󰂛", "class": "dnd", "tooltip": "Não perturbe ligado (clique para desligar)"}'
+    else
+      echo '{"text": "󰂚", "class": "normal", "tooltip": "Notificações (clique: não perturbe · direito: histórico)"}'
+    fi
+    ;;
+  historico)
+    json=$(makoctl history -j)
+    [ "$(jq 'length' <<<"$json")" -gt 0 ] || { notify-send -t 2000 -a notificacoes "Histórico vazio"; exit 0; }
+    idx=$(jq -r '.[] | "\(.app_name // "?") · \(.summary // "") \((.body // "") | gsub("\n"; " ") | .[0:80])"' <<<"$json" \
+      | fuzzel --dmenu --index --prompt 'Histórico: ' --width 70) || exit 0
+    [ -n "$idx" ] || exit 0
+    app=$(jq -r ".[$idx].app_name // \"\"" <<<"$json")
+    resumo=$(jq -r ".[$idx].summary // \"\"" <<<"$json")
+    corpo=$(jq -r ".[$idx].body // \"\"" <<<"$json")
+    notify-send -a "$app" "$resumo" "$corpo"
+    ;;
+  acoes)
+    makoctl menu fuzzel --dmenu --prompt 'Ação: ' || true
+    ;;
+  *) echo "Uso: notificacoes dnd|status|historico|acoes"; exit 1 ;;
+esac

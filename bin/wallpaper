@@ -34,6 +34,7 @@ if [ -n "${WAYLAND_DISPLAY:-}" ]; then
   gsettings set org.gnome.desktop.interface gtk-theme '' 2>/dev/null || true
   gsettings set org.gnome.desktop.interface gtk-theme "adw-gtk3-$mode" 2>/dev/null || true
   gsettings set org.gnome.desktop.interface color-scheme "prefer-$mode" 2>/dev/null || true
+  makoctl reload 2>/dev/null || true                     # notificações
   hyprctl reload >/dev/null                              # bordas
   pkill -USR1 -x cava || true
 fi

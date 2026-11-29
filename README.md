@@ -41,6 +41,7 @@ quando quiser. Como são symlinks, editar `~/.config/...` já edita o repo: é s
 | `bin/menu-sistema` | Menu de energia (SUPER+ESC) |
 | `bin/tui` | Abre/fecha Wi-Fi, Bluetooth, áudio e btop em janela flutuante |
 | `bin/perfil-energia`, `bin/bateria-baixa` | Perfil de energia e aviso de bateria |
+| `bin/notificacoes` | Não perturbe, histórico e ações das notificações |
 | `bin/wallpaper` | Troca o wallpaper e gera as cores (matugen) |
 | `config/matugen/` | Templates de cores de todos os apps |
 | `reference/` | Cópia das configs do Omarchy, só para consulta |
@@ -52,7 +53,7 @@ As cores **vêm do wallpaper**. O script `wallpaper` (ou **SUPER+CTRL+SPACE** / 
 abre a lista de `~/.config/wallpaper/` no fuzzel, troca o fundo e gera uma paleta Material You com o
 [matugen](https://github.com/InioX/matugen). A paleta é aplicada na hora em:
 
-kitty · waybar · fuzzel · rofi · bordas e abas (SUPER+G) do Hyprland · hyprlock (cores e fundo) · cava · apps GTK (adw-gtk3)
+kitty · waybar · fuzzel · rofi · notificações (mako) · bordas e abas (SUPER+G) do Hyprland · hyprlock (cores e fundo) · cava · apps GTK (adw-gtk3)
 
 ```sh
 wallpaper                      # escolher pelo fuzzel
@@ -81,6 +82,23 @@ flutuante no centro, e o mesmo atalho fecha.
 | Atividade | — | — | SUPER+SHIFT+T | `btop` |
 
 Quando a bateria chega a 10% descarregando, aparece um aviso (`bateria-baixa`).
+
+## Notificações (mako)
+
+Ficam no canto superior direito, com as cores do wallpaper, e somem após 5s. As críticas ficam
+até serem dispensadas e têm borda vermelha. Clique esquerdo executa a ação padrão (ex.: abrir a
+conversa), o direito dispensa e o do meio dispensa todas.
+
+| Atalho | Ação |
+|---|---|
+| SUPER+, (ou SUPER+ALT+,) | Dispensar a última |
+| SUPER+SHIFT+, | Dispensar todas |
+| SUPER+CTRL+, | Escolher pelo teclado uma ação da última (ex.: "Responder") |
+| SUPER+SHIFT+ALT+, | Histórico no fuzzel (escolher mostra de novo) |
+| SUPER+CTRL+ALT+, | Não perturbe (só as críticas aparecem) |
+
+Na waybar, 󰂚 vira 󰂛 em vermelho com o não perturbe ligado. Clique liga/desliga, botão direito abre
+o histórico e o do meio dispensa todas.
 
 ## Workspaces por monitor
 

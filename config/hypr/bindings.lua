@@ -172,7 +172,10 @@ bind("XF86AudioPause", "Play/pause", "playerctl play-pause", locked)
 ---------------- Notificações (mako) ----------------
 bind("SUPER + comma", "Dispensar notificação", "makoctl dismiss")
 bind("SUPER + SHIFT + comma", "Dispensar todas", "makoctl dismiss --all")
-bind("SUPER + SHIFT + ALT + comma", "Reabrir última", "makoctl restore")
+bind("SUPER + ALT + comma", "Dispensar notificação", "makoctl dismiss")
+bind("SUPER + CTRL + comma", "Ações da última notificação (teclado)", "notificacoes acoes")
+bind("SUPER + SHIFT + ALT + comma", "Histórico de notificações", "notificacoes historico")
+bind("SUPER + CTRL + ALT + comma", "Não perturbe", "notificacoes dnd")
 
 ---------------- Zoom ----------------
 bind("SUPER + CTRL + Z", "Zoom +", function()

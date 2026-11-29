@@ -52,6 +52,7 @@ wiremix
 power-profiles-daemon
 upower
 libnotify
+jq
 # Fontes
 ttf-jetbrains-mono
 ttf-jetbrains-mono-nerd

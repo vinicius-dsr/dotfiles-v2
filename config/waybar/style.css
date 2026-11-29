@@ -144,3 +144,7 @@ button:hover {
 #battery.charging, #battery.plugged { color: @grn; }
 #battery.warning:not(.charging) { color: @ylw; }
 #battery.critical:not(.charging) { color: @red; }
+
+/* Notificações */
+#custom-notificacoes { padding: 0 6px; color: @fg; }
+#custom-notificacoes.dnd { color: @red; }
