@@ -58,6 +58,11 @@ button:hover {
     color: @white;
 }
 
+/* Grupos mais juntos: CPU/RAM/disco e bateria/relógio */
+#cpu, #memory, #disk, #battery, #clock, #custom-sep {
+    padding: 0 4px;
+}
+
 #custom-sep {
     color: @brblk;
 }
@@ -131,13 +136,15 @@ button:hover {
 }
 
 /* Dispositivos */
-#network, #bluetooth, #backlight, #power-profiles-daemon {
+#network, #bluetooth, #backlight, #power-profiles-daemon, #idle_inhibitor {
     padding: 0 6px;
 }
 #network { color: @blu; }
 #network.disconnected { color: @red; background-color: transparent; }
 #bluetooth { color: @cyn; }
 #bluetooth.off, #bluetooth.disabled { color: @brblk; }
+#idle_inhibitor { color: @ylw; }
+#idle_inhibitor.deactivated { color: @brblk; }
 #backlight { color: @ylw; }
 #power-profiles-daemon { color: @grn; }
 #power-profiles-daemon.performance { color: @red; }

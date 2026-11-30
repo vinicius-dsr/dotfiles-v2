@@ -18,16 +18,14 @@
         "bluetooth",
         "wireplumber",
         "backlight",
+        "idle_inhibitor",
         "custom/sep",
         "cpu",
-        "custom/sep",
         "memory",
-        "custom/sep",
         "disk",
         "custom/sep",
         "power-profiles-daemon",
         "battery",
-        "custom/sep",
         "clock",
         "custom/notificacoes",
         "custom/sep",
@@ -79,6 +77,14 @@
 
     "clock": {
         "format-alt": "{:%Y-%m-%d}"
+    },
+
+    // Café: ligado, a tela não escurece, não bloqueia, não apaga e o PC não suspende (ver vídeos).
+    "idle_inhibitor": {
+        "format": "{icon}",
+        "format-icons": { "activated": "󰅶", "deactivated": "󰾪" },
+        "tooltip-format-activated": "Tela sempre ligada: sim",
+        "tooltip-format-deactivated": "Tela sempre ligada: não"
     },
 
     "cpu": {
