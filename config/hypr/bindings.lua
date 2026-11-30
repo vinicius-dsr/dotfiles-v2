@@ -152,22 +152,24 @@ bind("SUPER + PRINT", "Seletor de cores", "pkill hyprpicker || hyprpicker -a")
 ---------------- Mídia, volume e brilho ----------------
 local locked = { locked = true }
 local rep = { locked = true, repeating = true }
-bind("XF86AudioRaiseVolume", "Volume +", "pamixer -i 5", rep)
-bind("XF86AudioLowerVolume", "Volume -", "pamixer -d 5", rep)
-bind("ALT + XF86AudioRaiseVolume", "Volume +1", "pamixer -i 1", rep)
-bind("ALT + XF86AudioLowerVolume", "Volume -1", "pamixer -d 1", rep)
-bind("ALT + bracketright", "Volume +", "pamixer -i 5", { repeating = true })   -- do repo
-bind("ALT + bracketleft", "Volume -", "pamixer -d 5", { repeating = true })    -- do repo
-bind("XF86AudioMute", "Mudo", "pamixer -t", locked)
-bind("XF86AudioMicMute", "Microfone mudo", "pamixer --default-source -t", locked)
-bind("XF86MonBrightnessUp", "Brilho +", "brightnessctl set 5%+", rep)
-bind("XF86MonBrightnessDown", "Brilho -", "brightnessctl set 5%-", rep)
-bind("ALT + XF86MonBrightnessUp", "Brilho +1", "brightnessctl set 1%+", rep)
-bind("ALT + XF86MonBrightnessDown", "Brilho -1", "brightnessctl set 1%-", rep)
-bind("XF86AudioNext", "Próxima faixa", "playerctl next", locked)
-bind("XF86AudioPrev", "Faixa anterior", "playerctl previous", locked)
-bind("XF86AudioPlay", "Play/pause", "playerctl play-pause", locked)
-bind("XF86AudioPause", "Play/pause", "playerctl play-pause", locked)
+-- swayosd-client muda o valor e mostra o pop-up (o servidor sobe no autostart).
+local osd = "swayosd-client "
+bind("XF86AudioRaiseVolume", "Volume +", osd .. "--output-volume raise", rep)
+bind("XF86AudioLowerVolume", "Volume -", osd .. "--output-volume lower", rep)
+bind("ALT + XF86AudioRaiseVolume", "Volume +1", osd .. "--output-volume +1", rep)
+bind("ALT + XF86AudioLowerVolume", "Volume -1", osd .. "--output-volume -1", rep)
+bind("ALT + bracketright", "Volume +", osd .. "--output-volume raise", { repeating = true })   -- do repo
+bind("ALT + bracketleft", "Volume -", osd .. "--output-volume lower", { repeating = true })    -- do repo
+bind("XF86AudioMute", "Mudo", osd .. "--output-volume mute-toggle", locked)
+bind("XF86AudioMicMute", "Microfone mudo", osd .. "--input-volume mute-toggle", locked)
+bind("XF86MonBrightnessUp", "Brilho +", osd .. "--brightness raise", rep)
+bind("XF86MonBrightnessDown", "Brilho -", osd .. "--brightness lower", rep)
+bind("ALT + XF86MonBrightnessUp", "Brilho +1", osd .. "--brightness +1", rep)
+bind("ALT + XF86MonBrightnessDown", "Brilho -1", osd .. "--brightness -1", rep)
+bind("XF86AudioNext", "Próxima faixa", osd .. "--playerctl next", locked)
+bind("XF86AudioPrev", "Faixa anterior", osd .. "--playerctl prev", locked)
+bind("XF86AudioPlay", "Play/pause", osd .. "--playerctl play-pause", locked)
+bind("XF86AudioPause", "Play/pause", osd .. "--playerctl play-pause", locked)
 
 ---------------- Notificações (mako) ----------------
 bind("SUPER + comma", "Dispensar notificação", "makoctl dismiss")

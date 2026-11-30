@@ -1,0 +1,49 @@
+/* Visual dos pop-ups (swayosd). Cores em colors-matugen.css, geradas do wallpaper. */
+@import "colors-matugen.css";
+
+window#osd {
+  border-radius: 0;
+  border: 2px solid @accent;
+  background: alpha(@bg, 0.93);
+  font-family: "JetBrainsMono Nerd Font";
+}
+
+window#osd #container {
+  margin: 14px 18px;
+}
+
+window#osd image,
+window#osd label {
+  color: @fg;
+}
+
+window#osd label {
+  font-weight: bold;
+}
+
+window#osd progressbar {
+  min-height: 6px;
+  border-radius: 0;
+  background: transparent;
+}
+
+window#osd trough {
+  min-height: 6px;
+  border-radius: 0;
+  border: none;
+  background: @trough;
+}
+
+window#osd progress {
+  min-height: 6px;
+  border-radius: 0;
+  border: none;
+  background: @accent;
+}
+
+/* Desligado (ex.: mudo, Caps Lock desligado) */
+window#osd image:disabled,
+window#osd label:disabled,
+window#osd progress:disabled {
+  opacity: 0.5;
+}

@@ -85,10 +85,12 @@ for dm in gdm sddm lightdm lxdm ly greetd; do
 done
 
 # ---------------------------------------------------------------- serviços
-info "Ativando rede, bluetooth, perfis de energia e áudio"
+info "Ativando rede, bluetooth, perfis de energia, áudio e pop-ups"
 for svc in NetworkManager bluetooth power-profiles-daemon; do
   sudo systemctl enable --now "$svc.service" >/dev/null 2>&1 || warn "Não consegui ativar o $svc"
 done
+# Pop-up de Caps Lock/Num Lock: o swayosd precisa deste serviço para ler o teclado.
+sudo systemctl enable --now swayosd-libinput-backend.service >/dev/null 2>&1 || warn "Não consegui ativar o swayosd-libinput-backend"
 systemctl --user enable pipewire.socket pipewire-pulse.socket wireplumber.service >/dev/null 2>&1 || true
 
 info "Pronto! Reinicie, entre com usuário e senha no TTY e o Hyprland abre."

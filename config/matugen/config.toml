@@ -43,3 +43,7 @@ output_path = "~/.config/gtk-4.0/colors.css"
 [templates.mako]
 input_path = "~/.config/matugen/templates/mako-colors"
 output_path = "~/.config/mako/colors-matugen"
+
+[templates.swayosd]
+input_path = "~/.config/matugen/templates/swayosd-colors.css"
+output_path = "~/.config/swayosd/colors-matugen.css"

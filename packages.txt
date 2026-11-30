@@ -36,6 +36,8 @@ pamixer
 pavucontrol
 playerctl
 brightnessctl
+# Pop-ups de volume, brilho e Caps Lock
+swayosd
 # Captura e clipboard
 grim
 slurp
@@ -53,6 +55,8 @@ power-profiles-daemon
 upower
 libnotify
 jq
+# Ícones
+papirus-icon-theme
 # Fontes
 ttf-jetbrains-mono
 ttf-jetbrains-mono-nerd
