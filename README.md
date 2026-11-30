@@ -18,13 +18,24 @@ do Omarchy**, sem depender do Omarchy.
    ~/dotfiles/install.sh
    sudo reboot
    ```
-3. Depois do reboot, digite usuário e senha no TTY: o Hyprland abre sozinho (tty1).
+3. Depois do reboot aparece a tela de login (greetd + ReGreet). Na primeira vez, escolha a sessão
+   **Hyprland**; ela fica lembrada.
 4. Com o HDMI conectado: `monitor-principal hdmi` (ou `notebook`).
 
 O `install.sh` instala os pacotes de `packages.txt`, faz backup das configs existentes em
 `~/.config-backup-<data>/`, cria symlinks de `config/*` para `~/.config/` e de `bin/*` para
-`~/.local/bin/`, instala as fontes da waybar e configura o login pelo TTY. Pode rodar de novo
+`~/.local/bin/`, instala as fontes da waybar e configura a tela de login (greetd + ReGreet). Pode rodar de novo
 quando quiser. Como são symlinks, editar `~/.config/...` já edita o repo: é só `git commit`.
+
+### Tela de login
+
+greetd + ReGreet num `cage`, no tty1. Configs em `system/greetd/` (copiadas para `/etc/greetd/` pelo
+`install.sh`). O fundo e as cores acompanham o wallpaper: o script `wallpaper` copia a imagem e as cores
+para `/var/lib/greeter-tema/`.
+
+- Se a tela não abrir: CTRL+ALT+F2 dá um login de texto; lá dá para rodar `start-hyprland`.
+- Voltar ao login pelo TTY: `sudo systemctl disable greetd` e acrescentar ao `~/.bash_profile`:
+  `[ -z "$WAYLAND_DISPLAY" ] && [ "$XDG_VTNR" = 1 ] && exec start-hyprland`
 
 ## Estrutura
 

@@ -1,0 +1,19 @@
+# Tela de login (ReGreet). Instalado em /etc/greetd/ pelo install.sh.
+# Fundo e cores: copiados do wallpaper atual para /var/lib/greeter-tema pelo script `wallpaper`.
+[background]
+path = "/var/lib/greeter-tema/wallpaper"
+fit = "Cover"
+
+[GTK]
+application_prefer_dark_theme = true
+theme_name = "adw-gtk3-dark"
+icon_theme_name = "Papirus-Dark"
+font_name = "JetBrainsMono Nerd Font 12"
+cursor_theme_name = "default"
+
+[commands]
+reboot = ["systemctl", "reboot"]
+poweroff = ["systemctl", "poweroff"]
+
+[widget.clock]
+format = "%A, %d de %B   %H:%M"

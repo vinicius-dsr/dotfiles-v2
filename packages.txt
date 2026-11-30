@@ -5,6 +5,10 @@ git
 hyprland
 hyprlock
 hypridle
+# Tela de login
+greetd
+greetd-regreet
+cage
 hyprpicker
 xdg-desktop-portal-hyprland
 xdg-desktop-portal-gtk

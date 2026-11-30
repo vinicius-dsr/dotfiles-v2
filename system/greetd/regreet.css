@@ -1,0 +1,42 @@
+/* Visual da tela de login (ReGreet): cantos retos e borda de 2px, como o resto do sistema.
+   Cores geradas do wallpaper pelo matugen e copiadas pelo script `wallpaper`. */
+@import url("file:///var/lib/greeter-tema/colors.css");
+
+* {
+  border-radius: 0;
+  font-family: "JetBrainsMono Nerd Font", monospace;
+}
+
+/* Caixa central do login */
+frame, frame > border {
+  background-color: alpha(@bg, 0.85);
+  border: 2px solid @accent;
+  color: @fg;
+}
+
+entry, button, dropdown > button, combobox button {
+  background-color: alpha(@bg, 0.6);
+  color: @fg;
+  border: 2px solid alpha(@accent, 0.5);
+  box-shadow: none;
+  min-height: 34px;
+}
+
+entry:focus-within, button:hover, button:focus {
+  border-color: @accent;
+}
+
+button.suggested-action {
+  background-color: @accent;
+  color: @bg;
+  border-color: @accent;
+}
+
+button.destructive-action, .error {
+  color: @error;
+  border-color: @error;
+}
+
+label {
+  color: @fg;
+}

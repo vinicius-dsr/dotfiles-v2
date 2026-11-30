@@ -43,3 +43,8 @@ output_path = "~/.config/swayosd/colors-matugen.css"
 [templates.foot]
 input_path = "~/.config/matugen/templates/foot-colors.ini"
 output_path = "~/.config/foot/colors-matugen.ini"
+
+# Tela de login (ReGreet): o script `wallpaper` copia para /var/lib/greeter-tema/.
+[templates.greeter]
+input_path = "~/.config/matugen/templates/greeter-colors.css"
+output_path = "~/.local/state/wallpaper/greeter-colors.css"

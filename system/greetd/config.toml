@@ -1,0 +1,7 @@
+# greetd: abre a tela de login (ReGreet) num cage no tty1. Instalado em /etc/greetd/ pelo install.sh.
+[terminal]
+vt = 1
+
+[default_session]
+command = "cage -s -m last -- regreet"
+user = "greeter"

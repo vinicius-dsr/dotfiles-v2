@@ -64,6 +64,19 @@ cp -u "$DOTFILES"/config/waybar/scripts/fonts/*.ttf "$HOME/.local/share/fonts/"
 chmod +x "$DOTFILES"/config/waybar/scripts/*.sh
 fc-cache -f >/dev/null
 
+# ---------------------------------------------------------------- tela de login (greetd + ReGreet)
+# Fundo e cores da tela de login ficam numa pasta do usuário que o `greeter` só lê;
+# o script `wallpaper` atualiza a cada troca, sem pedir senha.
+info "Configurando a tela de login (greetd + ReGreet)"
+sudo install -d -o "$USER" -m755 /var/lib/greeter-tema
+sudo install -d -m755 /etc/greetd
+if [ -f /etc/greetd/config.toml ] && ! cmp -s /etc/greetd/config.toml "$DOTFILES/system/greetd/config.toml"; then
+  mkdir -p "$BACKUP"
+  sudo cp /etc/greetd/config.toml "$BACKUP/greetd-config.toml"
+  warn "Backup: /etc/greetd/config.toml -> $BACKUP/greetd-config.toml"
+fi
+sudo install -m644 "$DOTFILES"/system/greetd/{config.toml,regreet.toml,regreet.css} /etc/greetd/
+
 # ---------------------------------------------------------------- cores do wallpaper
 # Gera as cores de todos os apps (matugen). Na reinstalação, mantém o wallpaper atual.
 info "Gerando as cores a partir do wallpaper"
@@ -90,20 +103,21 @@ xdg-mime default org.gnome.Loupe.desktop \
   image/png image/jpeg image/gif image/webp image/bmp image/tiff image/svg+xml \
   image/avif image/heif image/heic image/jxl image/x-icon image/vnd.microsoft.icon
 
-# ---------------------------------------------------------------- login sem tela de login
-info "Configurando login pelo TTY (Hyprland abre sozinho no tty1)"
-touch "$HOME/.bash_profile"
-if ! grep -q '>>> dotfiles: iniciar Hyprland' "$HOME/.bash_profile"; then
-  printf '\n' >> "$HOME/.bash_profile"
-  cat "$DOTFILES/shell/login-hyprland.sh" >> "$HOME/.bash_profile"
+# ---------------------------------------------------------------- login pela tela do greetd
+# Antes o Hyprland abria pelo ~/.bash_profile no tty1; agora quem abre é a tela de login.
+if grep -qs '>>> dotfiles: iniciar Hyprland' "$HOME/.bash_profile"; then
+  info "Removendo o login pelo TTY do ~/.bash_profile"
+  sed -i '/>>> dotfiles: iniciar Hyprland/,/<<< dotfiles <<</d' "$HOME/.bash_profile"
 fi
 
-for dm in gdm sddm lightdm lxdm ly greetd; do
+for dm in gdm sddm lightdm lxdm ly; do
   if systemctl is-enabled "$dm.service" >/dev/null 2>&1; then
     warn "Desativando gerenciador de login $dm"
     sudo systemctl disable "$dm.service"
   fi
 done
+# Sem --now: não derruba a sessão atual; a tela aparece no próximo boot.
+sudo systemctl enable greetd.service >/dev/null 2>&1 || warn "Não consegui ativar o greetd"
 
 # ---------------------------------------------------------------- serviços
 # O impala (Wi-Fi, SUPER+CTRL+N) fala com o iwd: o NetworkManager precisa usá-lo por baixo.
@@ -122,6 +136,6 @@ done
 sudo systemctl enable --now swayosd-libinput-backend.service >/dev/null 2>&1 || warn "Não consegui ativar o swayosd-libinput-backend"
 systemctl --user enable pipewire.socket pipewire-pulse.socket wireplumber.service >/dev/null 2>&1 || true
 
-info "Pronto! Reinicie, entre com usuário e senha no TTY e o Hyprland abre."
+info "Pronto! Reinicie: a tela de login abre (escolha a sessão Hyprland na primeira vez)."
 if [ -d "$BACKUP" ]; then warn "Configs antigas guardadas em $BACKUP"; fi
 echo "Monitor principal: rode 'monitor-principal hdmi' ou 'monitor-principal notebook' depois de conectar os dois monitores uma vez."

@@ -25,6 +25,14 @@ printf '%s\n' "$mode" > "$state/mode"
 
 matugen image "$img" --mode "$mode" --prefer saturation --quiet
 
+# Tela de login (ReGreet): fundo e cores numa pasta que o usuário `greeter` lê (criada pelo install.sh).
+greeter=/var/lib/greeter-tema
+if [ -d "$greeter" ] && [ -w "$greeter" ]; then
+  cp -f "$img" "$greeter/wallpaper"
+  cp -f "$state/greeter-colors.css" "$greeter/colors.css" 2>/dev/null || true
+  chmod 644 "$greeter/wallpaper" "$greeter/colors.css" 2>/dev/null || true
+fi
+
 # Aplica nos apps abertos (só dentro do Hyprland).
 if [ -n "${WAYLAND_DISPLAY:-}" ]; then
   pkill -x swaybg || true
