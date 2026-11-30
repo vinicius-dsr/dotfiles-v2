@@ -41,6 +41,11 @@ for dir in "$DOTFILES"/config/*/; do
   backup_and_link "$DOTFILES/config/$name" "$CONFIG/$name"
 done
 
+# Links de configs que saíram do repo (kitty, rofi) ficam quebrados: remove.
+for old in kitty rofi; do
+  if [ -L "$CONFIG/$old" ] && [ ! -e "$CONFIG/$old" ]; then rm "$CONFIG/$old"; fi
+done
+
 info "Ligando scripts em ~/.local/bin"
 mkdir -p "$HOME/.local/bin"
 for script in "$DOTFILES"/bin/*; do
@@ -48,8 +53,9 @@ for script in "$DOTFILES"/bin/*; do
   backup_and_link "$script" "$HOME/.local/bin/$(basename "$script")"
 done
 
-info "Ativando o prompt starship no fish"
+info "Ativando o prompt starship e os extras do fish"
 backup_and_link "$DOTFILES/shell/starship.fish" "$CONFIG/fish/conf.d/starship.fish"
+backup_and_link "$DOTFILES/shell/fish.fish" "$CONFIG/fish/conf.d/dotfiles.fish"
 
 # ---------------------------------------------------------------- fontes da waybar
 info "Instalando fontes do gatinho/caveira da waybar"

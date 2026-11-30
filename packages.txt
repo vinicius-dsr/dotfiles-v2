@@ -16,13 +16,17 @@ foot
 fish
 waybar
 fuzzel
-rofi
 swaybg
 mako
 neovim
 fastfetch
 cava
 starship
+# Terminal: ls, cat, cd e busca melhores (shell/fish.fish)
+eza
+bat
+zoxide
+fzf
 btop
 nautilus
 gnome-text-editor
