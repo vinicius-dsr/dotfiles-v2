@@ -71,8 +71,7 @@ power-profiles-daemon
 upower
 libnotify
 jq
-# Ícones
-papirus-icon-theme
+# Ícones: Colloid, instalado pelo install.sh (não está nos repositórios)
 # Fontes
 ttf-jetbrains-mono
 ttf-jetbrains-mono-nerd

@@ -64,6 +64,20 @@ cp -u "$DOTFILES"/config/waybar/scripts/fonts/*.ttf "$HOME/.local/share/fonts/"
 chmod +x "$DOTFILES"/config/waybar/scripts/*.sh
 fc-cache -f >/dev/null
 
+# ---------------------------------------------------------------- ícones (Colloid)
+# Todas as cores do Colloid no sistema (a tela de login também usa); o script `wallpaper`
+# escolhe a cor mais próxima do tema. Versão fixa: troque COLLOID_TAG para atualizar.
+COLLOID_TAG=2026-08-10
+if [ "$(cat /usr/share/icons/Colloid/.dotfiles-versao 2>/dev/null)" != "$COLLOID_TAG" ]; then
+  info "Instalando os ícones Colloid ($COLLOID_TAG, todas as cores)"
+  tmp="$(mktemp -d)"
+  git clone --quiet --depth 1 --branch "$COLLOID_TAG" \
+    https://github.com/vinceliuice/Colloid-icon-theme.git "$tmp/colloid"
+  (cd "$tmp/colloid" && sudo ./install.sh -t all >/dev/null)
+  echo "$COLLOID_TAG" | sudo tee /usr/share/icons/Colloid/.dotfiles-versao >/dev/null
+  rm -rf "$tmp"
+fi
+
 # ---------------------------------------------------------------- tela de login (greetd + ReGreet)
 # Fundo e cores da tela de login ficam numa pasta do usuário que o `greeter` só lê;
 # o script `wallpaper` atualiza a cada troca, sem pedir senha.

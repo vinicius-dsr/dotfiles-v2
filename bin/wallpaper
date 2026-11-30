@@ -23,7 +23,39 @@ mkdir -p "$state"
 printf '%s\n' "$img" > "$state/current"
 printf '%s\n' "$mode" > "$state/mode"
 
-matugen image "$img" --mode "$mode" --prefer saturation --quiet
+# scheme-smart: imagem colorida -> tema colorido (tonal spot); quase sem cor -> tema neutro ou
+# monocromático, em vez de inventar uma cor a partir de poucos pixels (ex.: arch-logo virava amarelo).
+matugen image "$img" --mode "$mode" --type scheme-smart --prefer saturation --quiet
+
+# Ícones Colloid na cor mais próxima da cor de destaque do tema (instalados pelo install.sh).
+cor_colloid() {   # hex (#rrggbb) -> sufixo da cor do Colloid ("" = azul, o padrão)
+  printf '%s\n' "$1" | awk '{
+    r = strtonum("0x" substr($1, 2, 2)) / 255; g = strtonum("0x" substr($1, 4, 2)) / 255
+    b = strtonum("0x" substr($1, 6, 2)) / 255
+    max = r; if (g > max) max = g; if (b > max) max = b
+    min = r; if (g < min) min = g; if (b < min) min = b
+    c = max - min
+    if (c < 0.12) { print "-Grey"; exit }
+    if (max == r) h = 60 * (((g - b) / c) % 6); else if (max == g) h = 60 * ((b - r) / c + 2); else h = 60 * ((r - g) / c + 4)
+    if (h < 0) h += 360
+    if      (h < 15)  print "-Red"
+    else if (h < 40)  print "-Orange"
+    else if (h < 65)  print "-Yellow"
+    else if (h < 160) print "-Green"
+    else if (h < 195) print "-Teal"
+    else if (h < 245) print ""
+    else if (h < 290) print "-Purple"
+    else if (h < 340) print "-Pink"
+    else              print "-Red"
+  }'
+}
+destaque=$(sed -n 's/^@define-color accent *\(#[0-9a-fA-F]\{6\}\);.*/\1/p' "$state/greeter-colors.css" 2>/dev/null)
+if [ "$mode" = light ]; then lado=Light; else lado=Dark; fi
+icons="Colloid$(cor_colloid "${destaque:-#7aa2f7}")-$lado"
+tem_icones() { [ -d "/usr/share/icons/$1" ] || [ -d "$HOME/.local/share/icons/$1" ]; }
+tem_icones "$icons" || icons="Colloid-$lado"
+tem_icones "$icons" || icons=""                         # Colloid não instalado: não mexe nos ícones
+printf '%s\n' "${icons:+icon-theme=$icons}" > "$HOME/.config/fuzzel/icon-theme.ini"
 
 # Tela de login (ReGreet): fundo e cores numa pasta que o usuário `greeter` lê (criada pelo install.sh).
 greeter=/var/lib/greeter-tema
@@ -42,8 +74,7 @@ if [ -n "${WAYLAND_DISPLAY:-}" ]; then
   gsettings set org.gnome.desktop.interface gtk-theme "adw-gtk3-$mode" 2>/dev/null || true
   gsettings set org.gnome.desktop.interface color-scheme "prefer-$mode" 2>/dev/null || true
   makoctl reload 2>/dev/null || true                     # notificações
-  if [ "$mode" = light ]; then icons=Papirus-Light; else icons=Papirus-Dark; fi
-  gsettings set org.gnome.desktop.interface icon-theme "$icons" 2>/dev/null || true
+  [ -z "$icons" ] || gsettings set org.gnome.desktop.interface icon-theme "$icons" 2>/dev/null || true
   if pkill -x swayosd-server; then                       # pop-ups: recarrega as cores
     setsid -f swayosd-server >/dev/null 2>&1
   fi

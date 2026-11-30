@@ -7,7 +7,7 @@ fit = "Cover"
 [GTK]
 application_prefer_dark_theme = true
 theme_name = "adw-gtk3-dark"
-icon_theme_name = "Papirus-Dark"
+icon_theme_name = "Colloid-Dark"
 font_name = "JetBrainsMono Nerd Font 12"
 cursor_theme_name = "default"
 

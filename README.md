@@ -75,6 +75,8 @@ wallpaper --light foto.jpg     # tema claro
 - Templates: `config/matugen/templates/`. A config com os arquivos de saída fica em `config/matugen/config.toml`.
 - Os arquivos gerados (`colors-matugen.*`, `hypr/colors.lua`, `cava/config`, `gtk-*/colors.css`) ficam
   fora do git. O `install.sh` gera tudo na primeira vez, e quem não tiver o arquivo cai no tema original.
+- Os ícones (Colloid) mudam de cor junto: o `wallpaper` escolhe a cor do Colloid mais próxima da
+  cor de destaque do tema (azul, roxo, rosa, vermelho, laranja, amarelo, verde, teal ou cinza).
 - O wallpaper atual fica gravado em `~/.local/state/wallpaper/current` e volta no próximo login.
 - O Neovim continua com o `tokyonight`.
 
