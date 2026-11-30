@@ -41,8 +41,8 @@ for dir in "$DOTFILES"/config/*/; do
   backup_and_link "$DOTFILES/config/$name" "$CONFIG/$name"
 done
 
-# Links de configs que saíram do repo (kitty, rofi) ficam quebrados: remove.
-for old in kitty rofi; do
+# Links de configs que saíram do repo (kitty, fuzzel) ficam quebrados: remove.
+for old in kitty fuzzel; do
   if [ -L "$CONFIG/$old" ] && [ ! -e "$CONFIG/$old" ]; then rm "$CONFIG/$old"; fi
 done
 

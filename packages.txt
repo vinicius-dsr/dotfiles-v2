@@ -19,7 +19,7 @@ polkit-gnome
 foot
 fish
 waybar
-fuzzel
+rofi
 swaybg
 mako
 neovim

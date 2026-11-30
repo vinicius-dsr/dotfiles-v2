@@ -1,5 +1,5 @@
 #!/bin/bash
-# Lista os atalhos do Hyprland (os que têm descrição) no fuzzel. SUPER+K. Só consulta.
+# Lista os atalhos do Hyprland (os que têm descrição) no rofi. SUPER+K. Só consulta.
 hyprctl binds -j | jq -r '
   def mods: [ (if . / 64 | floor % 2 == 1 then "SUPER" else empty end),
               (if . / 4  | floor % 2 == 1 then "CTRL"  else empty end),
@@ -9,4 +9,4 @@ hyprctl binds -j | jq -r '
       | ((.modmask | mods) + [.key] | join(" + ")) as $k
       | "\($k)\t\(.description)"' |
   awk -F'\t' '!visto[$0]++ { printf "%-32s %s\n", $1, $2 }' |
-  fuzzel --dmenu --prompt 'Atalhos: ' --width 70 --lines 20 >/dev/null
+  rofi -dmenu -no-custom -i -p '󰌌 ' -l 20 -theme-str 'window { width: 70ch; }' >/dev/null

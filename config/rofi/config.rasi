@@ -1,0 +1,106 @@
+/* rofi: lançador e menus do sistema. Layout "squared" (inspirado em newmanls/rofi-themes-collection),
+   cantos retos como o resto do rice e cores geradas do wallpaper pelo matugen (rode `wallpaper`). */
+
+configuration {
+    modi:                "drun,run,window";
+    show-icons:          true;
+    drun-display-format: "{name}";
+    display-drun:        " ";
+    display-run:         " ";
+    display-window:      " ";
+    font:                "JetBrainsMono Nerd Font Bold 12";
+}
+
+/* Ícones Colloid na cor do tema e paleta do wallpaper (ambos gerados pelo script `wallpaper`). */
+@import "icon-theme.rasi"
+@import "colors-matugen.rasi"
+
+* {
+    background-color: transparent;
+    text-color:       @fg0;
+    margin:           0;
+    padding:          0;
+    spacing:          0;
+}
+
+window {
+    location:         center;
+    width:            480px;
+    background-color: @bg0;
+    border:           3px;
+    border-color:     @accent;
+    border-radius:    0;
+}
+
+inputbar {
+    padding:          12px;
+    spacing:          12px;
+    background-color: @bg1;
+    children:         [ prompt, entry ];
+}
+
+prompt {
+    text-color: @accent;
+}
+
+entry {
+    placeholder:       "Pesquisar";
+    placeholder-color: @fg1;
+    cursor:            text;
+}
+
+message {
+    padding:          12px;
+    background-color: @bg1;
+    border:           2px 0 0;
+    border-color:     @accent;
+}
+
+textbox {
+    text-color: @fg0;
+}
+
+listview {
+    padding:      6px 0;
+    lines:        8;
+    columns:      1;
+    fixed-height: false;
+    scrollbar:    false;
+}
+
+element {
+    padding:    8px 12px;
+    spacing:    10px;
+    border:     0 0 0 4px;
+    border-color: transparent;
+    cursor:     pointer;
+}
+
+element normal urgent, element alternate urgent {
+    text-color: @urgent;
+}
+
+element normal active, element alternate active {
+    text-color: @accent;
+}
+
+element selected {
+    background-color: @bg2;
+    border-color:     @accent;
+    text-color:       @accent;
+}
+
+element selected urgent {
+    text-color: @urgent;
+}
+
+element-icon {
+    size:           1em;
+    vertical-align: 0.5;
+}
+
+element-text {
+    text-color:     inherit;
+    vertical-align: 0.5;
+    highlight:      bold underline;
+}

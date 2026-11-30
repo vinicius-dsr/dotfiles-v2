@@ -223,6 +223,14 @@ hl.layer_rule({
   ignore_alpha = 0.1,
 })
 
+-- rofi (lançador e menus) translúcido, com o mesmo desfoque.
+hl.layer_rule({
+  name = "rofi-blur",
+  match = { namespace = "^rofi$" },
+  blur = true,
+  ignore_alpha = 0.1,
+})
+
 -- Layer rules also return a handle.
 -- local overlayLayerRule = hl.layer_rule({
 --     name  = "no-anim-overlay",

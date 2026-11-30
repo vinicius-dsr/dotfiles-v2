@@ -4,7 +4,7 @@ local ws = require("hypr.workspaces")
 
 local terminal = "foot"
 local browser = "librewolf"
-local launcher = "fuzzel"
+local launcher = "pkill -x rofi || rofi -show drun"   -- o mesmo atalho fecha
 local files = "nautilus"
 
 local function bind(keys, description, action, options)
@@ -141,7 +141,7 @@ bind("SUPER + A", "Selecionar tudo", send_shortcut_once("CTRL", "A"))
 bind("SUPER + C", "Copiar", universal("CTRL", "C", "CTRL SHIFT", "C"))
 bind("SUPER + V", "Colar", universal("CTRL", "V", "CTRL SHIFT", "V"))
 bind("SUPER + X", "Recortar", send_shortcut_once("CTRL", "X"))
-bind("SUPER + CTRL + V", "Histórico da área de transferência", "cliphist list | fuzzel -d | cliphist decode | wl-copy")
+bind("SUPER + CTRL + V", "Histórico da área de transferência", "cliphist list | rofi -dmenu -display-columns 2 -p '󰅌 ' | cliphist decode | wl-copy")
 
 ---------------- Capturas ----------------
 -- Salva em ~/Imagens/Capturas e copia; a notificação abre o editor (Gradia).

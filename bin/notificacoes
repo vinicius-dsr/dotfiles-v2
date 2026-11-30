@@ -2,7 +2,7 @@
 # Notificações (mako).
 #   notificacoes dnd        liga/desliga o não perturbe
 #   notificacoes status     JSON para o módulo da waybar
-#   notificacoes historico  escolhe uma notificação antiga no fuzzel e a mostra de novo
+#   notificacoes historico  escolhe uma notificação antiga no rofi e a mostra de novo
 #   notificacoes acoes      escolhe pelo teclado uma ação da última notificação
 set -euo pipefail
 sinal=8   # mesmo "signal" do custom/notificacoes na waybar
@@ -30,7 +30,7 @@ case "${1:-}" in
     json=$(makoctl history -j)
     [ "$(jq 'length' <<<"$json")" -gt 0 ] || { notify-send -t 2000 -a notificacoes "Histórico vazio"; exit 0; }
     idx=$(jq -r '.[] | "\(.app_name // "?") · \(.summary // "") \((.body // "") | gsub("\n"; " ") | .[0:80])"' <<<"$json" \
-      | fuzzel --dmenu --index --prompt 'Histórico: ' --width 70) || exit 0
+      | rofi -dmenu -no-custom -i -format i -p '󰂚 ' -theme-str 'window { width: 70ch; }') || exit 0
     [ -n "$idx" ] || exit 0
     app=$(jq -r ".[$idx].app_name // \"\"" <<<"$json")
     resumo=$(jq -r ".[$idx].summary // \"\"" <<<"$json")
@@ -38,7 +38,7 @@ case "${1:-}" in
     notify-send -a "$app" "$resumo" "$corpo"
     ;;
   acoes)
-    makoctl menu fuzzel --dmenu --prompt 'Ação: ' || true
+    makoctl menu rofi -dmenu -no-custom -p '󰁔 ' || true
     ;;
   *) echo "Uso: notificacoes dnd|status|historico|acoes"; exit 1 ;;
 esac

@@ -2,7 +2,7 @@
 
 Rice para **Arch Linux + Hyprland**, com o visual do
 [most-racist-rice-V2](https://github.com/Zeibytes/most-racist-rice-V2) (kitty, waybar com o gatinho,
-fuzzel/rofi, hyprlock, nvim, fastfetch, cava, wallpapers) e com os **atalhos e workspaces por monitor
+rofi, hyprlock, nvim, fastfetch, cava, wallpapers) e com os **atalhos e workspaces por monitor
 do Omarchy**, sem depender do Omarchy.
 
 ## Instalar do zero
@@ -64,13 +64,13 @@ editar no Gradia (cortar, setas, texto, desfoque, fundo).
 ## Cores dinâmicas (matugen)
 
 As cores **vêm do wallpaper**. O script `wallpaper` (ou **SUPER+CTRL+SPACE** / **SUPER+CTRL+W**)
-abre a lista de `~/.config/wallpaper/` no fuzzel, troca o fundo e gera uma paleta Material You com o
+abre a lista de `~/.config/wallpaper/` no rofi (com miniaturas), troca o fundo e gera uma paleta Material You com o
 [matugen](https://github.com/InioX/matugen). A paleta é aplicada na hora em:
 
-foot + starship · waybar · fuzzel · notificações (mako) · bordas e abas (SUPER+G) do Hyprland · hyprlock (cores e fundo) · cava · apps GTK (adw-gtk3)
+foot + starship · waybar · rofi · notificações (mako) · bordas e abas (SUPER+G) do Hyprland · hyprlock (cores e fundo) · cava · apps GTK (adw-gtk3)
 
 ```sh
-wallpaper                      # escolher pelo fuzzel
+wallpaper                      # escolher pelo rofi
 wallpaper ~/Imagens/foto.jpg   # qualquer imagem
 wallpaper --light foto.jpg     # tema claro
 ```
@@ -110,7 +110,7 @@ conversa), o direito dispensa e o do meio dispensa todas.
 | SUPER+, (ou SUPER+ALT+,) | Dispensar a última |
 | SUPER+SHIFT+, | Dispensar todas |
 | SUPER+CTRL+, | Escolher pelo teclado uma ação da última (ex.: "Responder") |
-| SUPER+SHIFT+ALT+, | Histórico no fuzzel (escolher mostra de novo) |
+| SUPER+SHIFT+ALT+, | Histórico no rofi (escolher mostra de novo) |
 | SUPER+CTRL+ALT+, | Não perturbe (só as críticas aparecem) |
 
 Na waybar, 󰂚 vira 󰂛 em vermelho com o não perturbe ligado. Clique liga/desliga, botão direito abre
@@ -129,7 +129,7 @@ ele fica com o bloco 1-10; `monitor-principal hdmi` passa esse bloco para o Dell
 | Atalho | Ação |
 |---|---|
 | SUPER+RETURN / SUPER+SHIFT+RETURN | foot / LibreWolf |
-| SUPER+SPACE ou ALT+SPACE | fuzzel |
+| SUPER+SPACE ou ALT+SPACE | rofi (o mesmo atalho fecha) |
 | SUPER+W ou SUPER+Q | Fechar janela |
 | SUPER+1..0 / +SHIFT / +SHIFT+ALT | Ir / mover janela / mover sem seguir |
 | SUPER+TAB, SUPER+SHIFT+TAB, SUPER+CTRL+TAB | Próximo / anterior / último workspace |

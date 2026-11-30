@@ -8,9 +8,9 @@ fallback_color = "#7aa2f7"
 input_path = "~/.config/matugen/templates/waybar-colors.css"
 output_path = "~/.config/waybar/colors-matugen.css"
 
-[templates.fuzzel]
-input_path = "~/.config/matugen/templates/fuzzel-colors.ini"
-output_path = "~/.config/fuzzel/colors-matugen.ini"
+[templates.rofi]
+input_path = "~/.config/matugen/templates/rofi-colors.rasi"
+output_path = "~/.config/rofi/colors-matugen.rasi"
 
 [templates.hyprland]
 input_path = "~/.config/matugen/templates/hypr-colors.lua"

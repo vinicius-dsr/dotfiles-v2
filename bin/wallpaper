@@ -1,6 +1,6 @@
 #!/bin/bash
 # Troca o wallpaper e gera as cores de todos os apps a partir dele (matugen).
-#   wallpaper                -> escolhe pelo fuzzel entre ~/.config/wallpaper/*
+#   wallpaper                -> escolhe pelo rofi (com miniaturas) entre ~/.config/wallpaper/*
 #   wallpaper arquivo.jpg    -> usa esse arquivo
 #   wallpaper --light ...    -> tema claro
 set -euo pipefail
@@ -13,7 +13,11 @@ if [ "${1:-}" = "--light" ]; then mode=light; shift; fi
 if [ -n "${1:-}" ]; then
   img="$(realpath "$1")"
 else
-  escolha=$(find "$dir" -maxdepth 1 -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) -printf '%f\n' | sort | fuzzel --dmenu --prompt 'Wallpaper: ') || exit 0
+  # Lista com miniaturas: cada linha "nome\0icon\x1fcaminho" (o rofi usa a própria imagem como ícone).
+  escolha=$(find "$dir" -maxdepth 1 -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) -printf '%f\n' | sort |
+    while IFS= read -r f; do printf '%s\0icon\x1f%s\n' "$f" "$dir/$f"; done |
+    rofi -dmenu -no-custom -i -show-icons -p '󰸉 ' -l 6 \
+      -theme-str 'window { width: 560px; } element-icon { size: 4em; }') || exit 0
   [ -n "$escolha" ] || exit 0
   img="$dir/$escolha"
 fi
@@ -66,7 +70,9 @@ icons="Colloid$(cor_colloid "${destaque:-#7aa2f7}")-$lado"
 tem_icones() { [ -d "/usr/share/icons/$1" ] || [ -d "$HOME/.local/share/icons/$1" ]; }
 tem_icones "$icons" || icons="Colloid-$lado"
 tem_icones "$icons" || icons=""                         # Colloid não instalado: não mexe nos ícones
-printf '%s\n' "${icons:+icon-theme=$icons}" > "$HOME/.config/fuzzel/icon-theme.ini"
+# rofi: o arquivo sempre existe (o config.rasi importa), vazio se não houver Colloid.
+mkdir -p "$HOME/.config/rofi"
+printf 'configuration { %s}\n' "${icons:+icon-theme: \"$icons\"; }" > "$HOME/.config/rofi/icon-theme.rasi"
 
 # Tela de login (ReGreet): fundo e cores numa pasta que o usuário `greeter` lê (criada pelo install.sh).
 greeter=/var/lib/greeter-tema

@@ -3,7 +3,7 @@ config/hypr/local.lua
 *.tmp
 # Gerados pelo matugen a partir do wallpaper (script `wallpaper`)
 config/waybar/colors-matugen.css
-config/fuzzel/colors-matugen.ini
+config/rofi/colors-matugen.rasi
 config/hypr/colors.lua
 config/hypr/hyprlock-colors.conf
 config/cava/config
@@ -12,4 +12,4 @@ config/gtk-4.0/colors.css
 config/mako/colors-matugen
 config/swayosd/colors-matugen.css
 config/foot/colors-matugen.ini
-config/fuzzel/icon-theme.ini
+config/rofi/icon-theme.rasi
