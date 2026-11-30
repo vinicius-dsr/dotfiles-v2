@@ -32,6 +32,7 @@ bind("SUPER + SPACE", "Lançador de apps", launcher)
 bind("ALT + SPACE", "Lançador de apps", launcher)            -- do repo
 bind("SUPER + ALT + SPACE", "Lançador de apps", launcher)
 bind("SUPER + ESCAPE", "Menu do sistema", "menu-sistema")
+bind("SUPER + K", "Ajuda de atalhos", "atalhos")
 bind("SUPER + CTRL + L", "Bloquear sistema", "hyprlock")
 bind("SUPER + SHIFT + SPACE", "Mostrar/ocultar barra", "pkill -SIGUSR1 waybar")
 bind("SUPER + CTRL + SPACE", "Trocar wallpaper (e cores)", "wallpaper")
