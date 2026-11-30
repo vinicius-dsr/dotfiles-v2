@@ -41,7 +41,7 @@
     },
 
     "custom/arch": {
-        "format": " arch",
+        "format": "",
         "tooltip": false
     },
 

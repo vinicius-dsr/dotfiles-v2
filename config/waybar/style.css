@@ -2,7 +2,7 @@
 @import "colors-matugen.css";
 
 * {
-    font-family: "Iosevka Nerd Font", monospace;
+    font-family: "JetBrainsMono Nerd Font", "Symbols Nerd Font", monospace;
     font-size: 14px;
     font-weight: bold;
 }
@@ -124,6 +124,7 @@ button:hover {
 #custom-arch {
   font-size: 15px;
   color: @grn;
+  padding: 0 10px 0 12px;   /* só o ícone: afasta da borda e dos workspaces */
 }
 
 #custom-cpucat {
