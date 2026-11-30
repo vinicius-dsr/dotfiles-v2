@@ -115,7 +115,7 @@
     },
 
     "network": {
-        "format-wifi": "{icon} {essid}",
+        "format-wifi": "{icon} {signalStrength}%",
         "format-ethernet": "󰈀 cabo",
         "format-disconnected": "󰤮 offline",
         "format-icons": ["󰤯", "󰤟", "󰤢", "󰤥", "󰤨"],
