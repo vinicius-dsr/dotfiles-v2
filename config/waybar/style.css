@@ -8,7 +8,7 @@
 }
 
 window#waybar {
-    background-color: @bg;
+    background-color: alpha(@bg, 0.75);   /* translúcida; o Hyprland desfoca atrás (looknfeel.lua) */
     color: @fg;
 }
 
@@ -16,7 +16,7 @@ window#waybar {
     padding: 0 2px;
     color: @cyn;
     background: transparent;
-    border-bottom: 2px solid @bg;
+    border-bottom: 2px solid transparent;
     border-radius: 0px;
 }
 #workspaces button.active {

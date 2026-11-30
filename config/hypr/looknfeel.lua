@@ -215,6 +215,14 @@ hl.window_rule({
 	no_focus = true,
 })
 
+-- Waybar translúcida: desfoca o wallpaper atrás da barra.
+hl.layer_rule({
+  name = "waybar-blur",
+  match = { namespace = "^waybar$" },
+  blur = true,
+  ignore_alpha = 0.1,
+})
+
 -- Layer rules also return a handle.
 -- local overlayLayerRule = hl.layer_rule({
 --     name  = "no-anim-overlay",
