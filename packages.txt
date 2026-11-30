@@ -12,7 +12,7 @@ qt5-wayland
 qt6-wayland
 polkit-gnome
 # Apps do rice
-kitty
+foot
 fish
 waybar
 fuzzel
@@ -22,8 +22,12 @@ mako
 neovim
 fastfetch
 cava
+starship
 btop
 nautilus
+gnome-text-editor
+loupe
+xdg-utils
 # Cores dinâmicas a partir do wallpaper
 matugen
 adw-gtk-theme
@@ -35,6 +39,8 @@ wireplumber
 pamixer
 pavucontrol
 playerctl
+# Imagem do fastfetch no foot (sixel)
+imagemagick
 brightnessctl
 # Pop-ups de volume, brilho e Caps Lock
 swayosd
@@ -44,8 +50,10 @@ slurp
 satty
 wl-clipboard
 cliphist
-# Rede (Wi-Fi pelo nmtui, que vem no networkmanager)
+# Rede: NetworkManager com o iwd por baixo; Wi-Fi pelo impala (SUPER+CTRL+N)
 networkmanager
+iwd
+impala
 # Bluetooth, áudio e energia (abertos pela waybar e por SUPER+CTRL+B/A/P)
 bluez
 bluez-utils

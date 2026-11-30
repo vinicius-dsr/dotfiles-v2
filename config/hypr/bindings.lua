@@ -2,7 +2,7 @@
 -- Comandos omarchy-* foram trocados por programas comuns.
 local ws = require("hypr.workspaces")
 
-local terminal = "kitty"
+local terminal = "foot"
 local browser = "librewolf"
 local launcher = "fuzzel"
 local files = "nautilus"
@@ -20,7 +20,7 @@ bind("SUPER + SHIFT + RETURN", "Navegador", browser)
 bind("SUPER + SHIFT + B", "Navegador", browser)
 bind("SUPER + SHIFT + ALT + B", "Navegador (privado)", browser .. " --private-window")
 bind("SUPER + SHIFT + F", "Gerenciador de arquivos", files)
-bind("SUPER + SHIFT + N", "Editor", terminal .. " -e nvim")
+bind("SUPER + SHIFT + N", "Editor", terminal .. " nvim")
 bind("SUPER + SHIFT + T", "Monitor de atividade", "tui atividade")
 
 ---------------- Dispositivos (janelas flutuantes; aperte de novo para fechar) ----------------

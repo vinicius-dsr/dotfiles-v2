@@ -12,3 +12,5 @@ config/cava/config
 config/gtk-3.0/colors.css
 config/gtk-4.0/colors.css
 config/mako/colors-matugen
+config/swayosd/colors-matugen.css
+config/foot/colors-matugen.ini

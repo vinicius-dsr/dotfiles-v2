@@ -47,3 +47,7 @@ output_path = "~/.config/mako/colors-matugen"
 [templates.swayosd]
 input_path = "~/.config/matugen/templates/swayosd-colors.css"
 output_path = "~/.config/swayosd/colors-matugen.css"
+
+[templates.foot]
+input_path = "~/.config/matugen/templates/foot-colors.ini"
+output_path = "~/.config/foot/colors-matugen.ini"

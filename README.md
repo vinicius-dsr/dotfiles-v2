@@ -53,7 +53,7 @@ As cores **vêm do wallpaper**. O script `wallpaper` (ou **SUPER+CTRL+SPACE** / 
 abre a lista de `~/.config/wallpaper/` no fuzzel, troca o fundo e gera uma paleta Material You com o
 [matugen](https://github.com/InioX/matugen). A paleta é aplicada na hora em:
 
-kitty · waybar · fuzzel · rofi · notificações (mako) · bordas e abas (SUPER+G) do Hyprland · hyprlock (cores e fundo) · cava · apps GTK (adw-gtk3)
+foot + starship · waybar · fuzzel · rofi · notificações (mako) · bordas e abas (SUPER+G) do Hyprland · hyprlock (cores e fundo) · cava · apps GTK (adw-gtk3)
 
 ```sh
 wallpaper                      # escolher pelo fuzzel
@@ -74,7 +74,7 @@ flutuante no centro, e o mesmo atalho fecha.
 
 | Item | Waybar | Clique | Atalho | App |
 |---|---|---|---|---|
-| Wi-Fi | sinal + nome da rede | abre | SUPER+CTRL+N | `nmtui` |
+| Wi-Fi | sinal + nome da rede | abre | SUPER+CTRL+N | `impala` |
 | Bluetooth | ícone + nº conectados | abre | SUPER+CTRL+B | `bluetui` |
 | Áudio | volume (rolar ajusta) | abre / botão direito = mudo | SUPER+CTRL+A | `wiremix` |
 | Brilho | % (rolar ajusta) | — | teclas de brilho | `brightnessctl` |
@@ -112,7 +112,7 @@ ele fica com o bloco 1-10; `monitor-principal hdmi` passa esse bloco para o Dell
 
 | Atalho | Ação |
 |---|---|
-| SUPER+RETURN / SUPER+SHIFT+RETURN | kitty / LibreWolf |
+| SUPER+RETURN / SUPER+SHIFT+RETURN | foot / LibreWolf |
 | SUPER+SPACE ou ALT+SPACE | fuzzel |
 | SUPER+W ou SUPER+Q | Fechar janela |
 | SUPER+1..0 / +SHIFT / +SHIFT+ALT | Ir / mover janela / mover sem seguir |

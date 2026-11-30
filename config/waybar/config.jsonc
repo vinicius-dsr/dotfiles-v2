@@ -114,7 +114,6 @@
         "format-ethernet": "󰈀 cabo",
         "format-disconnected": "󰤮 offline",
         "format-icons": ["󰤯", "󰤟", "󰤢", "󰤥", "󰤨"],
-        "max-length": 22,
         "tooltip-format-wifi": "{essid} · {signalStrength}% · {ipaddr}",
         "tooltip-format-ethernet": "{ifname} · {ipaddr}",
         "on-click": "tui wifi"

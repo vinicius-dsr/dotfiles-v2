@@ -48,6 +48,9 @@ for script in "$DOTFILES"/bin/*; do
   backup_and_link "$script" "$HOME/.local/bin/$(basename "$script")"
 done
 
+info "Ativando o prompt starship no fish"
+backup_and_link "$DOTFILES/shell/starship.fish" "$CONFIG/fish/conf.d/starship.fish"
+
 # ---------------------------------------------------------------- fontes da waybar
 info "Instalando fontes do gatinho/caveira da waybar"
 mkdir -p "$HOME/.local/share/fonts"
@@ -69,6 +72,18 @@ else
   "$DOTFILES/bin/wallpaper" "$WALL"
 fi
 
+# ---------------------------------------------------------------- apps padrão
+# Textos no GNOME Text Editor e imagens no Loupe (só acrescenta ao ~/.config/mimeapps.list).
+info "Definindo apps padrão (textos: gnome-text-editor, imagens: loupe)"
+xdg-mime default org.gnome.TextEditor.desktop \
+  text/plain text/markdown text/x-log text/csv text/x-csrc text/x-chdr text/x-c++src \
+  text/x-python text/x-script.python text/x-shellscript application/x-shellscript \
+  text/x-lua application/json application/xml text/xml application/toml text/x-toml \
+  application/x-yaml text/x-yaml text/x-ini application/x-desktop
+xdg-mime default org.gnome.Loupe.desktop \
+  image/png image/jpeg image/gif image/webp image/bmp image/tiff image/svg+xml \
+  image/avif image/heif image/heic image/jxl image/x-icon image/vnd.microsoft.icon
+
 # ---------------------------------------------------------------- login sem tela de login
 info "Configurando login pelo TTY (Hyprland abre sozinho no tty1)"
 touch "$HOME/.bash_profile"
@@ -85,6 +100,14 @@ for dm in gdm sddm lightdm lxdm ly greetd; do
 done
 
 # ---------------------------------------------------------------- serviços
+# O impala (Wi-Fi, SUPER+CTRL+N) fala com o iwd: o NetworkManager precisa usá-lo por baixo.
+NM_IWD=/etc/NetworkManager/conf.d/wifi_backend.conf
+if ! grep -qs '^wifi.backend=iwd' "$NM_IWD"; then
+  info "NetworkManager passa a usar o iwd para o Wi-Fi"
+  printf '[device]\nwifi.backend=iwd\n' | sudo tee "$NM_IWD" >/dev/null
+  sudo systemctl disable --now wpa_supplicant.service >/dev/null 2>&1 || true
+fi
+
 info "Ativando rede, bluetooth, perfis de energia, áudio e pop-ups"
 for svc in NetworkManager bluetooth power-profiles-daemon; do
   sudo systemctl enable --now "$svc.service" >/dev/null 2>&1 || warn "Não consegui ativar o $svc"
