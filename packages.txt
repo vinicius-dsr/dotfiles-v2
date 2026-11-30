@@ -55,7 +55,7 @@ swayosd
 # Captura e clipboard
 grim
 slurp
-satty
+gradia
 wl-clipboard
 cliphist
 # Rede: NetworkManager com o iwd por baixo; Wi-Fi pelo impala (SUPER+CTRL+N)

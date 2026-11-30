@@ -37,6 +37,9 @@ para `/var/lib/greeter-tema/`.
 - Voltar ao login pelo TTY: `sudo systemctl disable greetd` e acrescentar ao `~/.bash_profile`:
   `[ -z "$WAYLAND_DISPLAY" ] && [ "$XDG_VTNR" = 1 ] && exec start-hyprland`
 
+Capturas: são salvas em `~/Imagens/Capturas` e copiadas na hora; clique na notificação para
+editar no Gradia (cortar, setas, texto, desfoque, fundo).
+
 ## Estrutura
 
 | Caminho | O que é |
@@ -137,7 +140,9 @@ ele fica com o bloco 1-10; `monitor-principal hdmi` passa esse bloco para o Dell
 | SUPER+S / SUPER+ALT+S | Scratchpad |
 | SUPER+C / V / X / A | Copiar / colar / recortar / selecionar tudo (funciona também no terminal) |
 | SUPER+CTRL+V | Histórico do clipboard (cliphist) |
-| PRINT ou ALT+Z | Captura de região (satty) |
+| PRINT ou ALT+Z | Captura de área |
+| SHIFT+PRINT / CTRL+PRINT | Captura da tela / da janela ativa |
+| SUPER+SHIFT+PRINT | Pasta de capturas (`~/Imagens/Capturas`) |
 | SUPER+CTRL+L | Bloquear (hyprlock) |
 | SUPER+ESC | Menu de energia |
 | SUPER+CTRL+SPACE ou SUPER+CTRL+W | Trocar wallpaper e cores |

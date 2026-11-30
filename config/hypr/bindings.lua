@@ -144,10 +144,13 @@ bind("SUPER + X", "Recortar", send_shortcut_once("CTRL", "X"))
 bind("SUPER + CTRL + V", "Histórico da área de transferência", "cliphist list | fuzzel -d | cliphist decode | wl-copy")
 
 ---------------- Capturas ----------------
-local shot = [[grim -g "$(slurp)" -t ppm - | satty --filename - --copy-command wl-copy]]
-bind("PRINT", "Captura de tela", shot)
-bind("SUPER + CTRL + ALT + C", "Captura de tela", shot)
-bind("ALT + Z", "Captura de tela", shot)                     -- do repo
+-- Salva em ~/Imagens/Capturas e copia; a notificação abre o editor (Gradia).
+bind("PRINT", "Captura de área", "captura area")
+bind("SUPER + CTRL + ALT + C", "Captura de área", "captura area")
+bind("ALT + Z", "Captura de área", "captura area")             -- do repo
+bind("SHIFT + PRINT", "Captura da tela", "captura tela")
+bind("CTRL + PRINT", "Captura da janela", "captura janela")
+bind("SUPER + SHIFT + PRINT", "Pasta de capturas", "captura pasta")
 bind("SUPER + PRINT", "Seletor de cores", "pkill hyprpicker || hyprpicker -a")
 
 ---------------- Mídia, volume e brilho ----------------
