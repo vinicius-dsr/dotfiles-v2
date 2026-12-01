@@ -153,6 +153,9 @@ button:hover {
 #battery.warning:not(.charging) { color: @ylw; }
 #battery.critical:not(.charging) { color: @red; }
 
+/* Uso dos planos de IA (ai-usagebar) */
+#custom-ai-usagebar { padding: 0 6px; }
+
 /* Notificações */
 #custom-notificacoes { padding: 0 6px; color: @fg; }
 #custom-notificacoes.dnd { color: @red; }

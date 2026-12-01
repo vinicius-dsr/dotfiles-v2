@@ -1,12 +1,13 @@
 #!/bin/bash
 # Abre (ou fecha, se já aberto) um app de terminal numa janela flutuante.
-# Uso: tui wifi|bluetooth|audio|atividade
+# Uso: tui wifi|bluetooth|audio|atividade|ai
 case "${1:-}" in
   wifi)      cmd=(impala) ;;
   bluetooth) cmd=(bluetui) ;;
   audio)     cmd=(wiremix) ;;
   atividade) cmd=(btop) ;;
-  *) echo "Uso: tui wifi|bluetooth|audio|atividade"; exit 1 ;;
+  ai)        cmd=(ai-usagebar-tui) ;;
+  *) echo "Uso: tui wifi|bluetooth|audio|atividade|ai"; exit 1 ;;
 esac
 class="tui-$1"
 if pkill -f -- "--app-id $class " 2>/dev/null; then exit 0; fi

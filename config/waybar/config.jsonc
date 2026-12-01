@@ -26,6 +26,7 @@
         "custom/sep",
         "power-profiles-daemon",
         "battery",
+        "custom/ai-usagebar",
         "clock",
         "custom/notificacoes",
         "tray"
@@ -112,6 +113,19 @@
         "format-time": "{H}h{M}",
         "tooltip-format": "{timeTo} · {power:.1f} W",
         "on-click": "perfil-energia"
+    },
+
+    // Uso semanal do agente de IA ativo (Claude, Codex, etc.). Rolar troca de provedor; clique abre o painel.
+    // 300s: os endpoints da Anthropic/OpenAI limitam requisições abaixo disso.
+    "custom/ai-usagebar": {
+        "exec": "ai-usagebar --icon '󰚩' --format '{weekly_pct}%'",
+        "return-type": "json",
+        "interval": 300,
+        "signal": 13,
+        "tooltip": true,
+        "on-click": "tui ai",
+        "on-scroll-up": "ai-usagebar --cycle-next",
+        "on-scroll-down": "ai-usagebar --cycle-prev"
     },
 
     "network": {
