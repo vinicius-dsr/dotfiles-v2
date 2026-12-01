@@ -14,7 +14,7 @@ if [ -n "${1:-}" ]; then
   img="$(realpath "$1")"
 else
   # Lista com miniaturas: cada linha "nome\0icon\x1fcaminho" (o rofi usa a própria imagem como ícone).
-  escolha=$(find "$dir" -maxdepth 1 -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) -printf '%f\n' | sort |
+  escolha=$(find -L "$dir" -maxdepth 1 -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) -printf '%f\n' | sort |
     while IFS= read -r f; do printf '%s\0icon\x1f%s\n' "$f" "$dir/$f"; done |
     rofi -dmenu -no-custom -i -show-icons -p '󰸉 ' -l 6 \
       -theme-str 'window { width: 560px; } element-icon { size: 4em; }') || exit 0

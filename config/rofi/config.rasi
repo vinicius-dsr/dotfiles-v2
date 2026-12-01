@@ -36,6 +36,7 @@ inputbar {
     padding:          12px;
     spacing:          12px;
     background-color: @bg1;
+    text-color:       @fg0;
     children:         [ prompt, entry ];
 }
 
@@ -44,6 +45,7 @@ prompt {
 }
 
 entry {
+    text-color:        @fg0;
     placeholder:       "Pesquisar";
     placeholder-color: @fg1;
     cursor:            text;
