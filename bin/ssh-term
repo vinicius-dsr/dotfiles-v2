@@ -1,0 +1,14 @@
+#!/bin/bash
+# SSH com TERM compatível com o servidor.
+# O foot (e outros terminais modernos) anunciam um TERM que muitos servidores
+# não conhecem, causando "'foot': unknown terminal type" no clear, top etc.
+# Aqui só trocamos o TERM do lado do cliente: nada é instalado/gravado no servidor.
+set -euo pipefail
+
+case "${TERM:-}" in
+  foot|foot-extra|*kitty*|alacritty*|wezterm*|xterm-ghostty)
+    export TERM=xterm-256color
+    ;;
+esac
+
+exec ssh "$@"
