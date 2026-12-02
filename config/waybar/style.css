@@ -137,13 +137,16 @@ button:hover {
 }
 
 /* Dispositivos */
-#network, #bluetooth, #backlight, #power-profiles-daemon, #idle_inhibitor {
+#network, #custom-vpn, #custom-bluetooth, #backlight, #power-profiles-daemon, #idle_inhibitor {
     padding: 0 6px;
 }
 #network { color: @blu; }
 #network.disconnected { color: @red; background-color: transparent; }
-#bluetooth { color: @cyn; }
-#bluetooth.off, #bluetooth.disabled { color: @brblk; }
+#custom-vpn.connected { color: @grn; }
+#custom-vpn.connecting { color: @ylw; }
+#custom-vpn.off { color: @brblk; }
+#custom-bluetooth { color: @cyn; }
+#custom-bluetooth.off { color: @brblk; }
 #idle_inhibitor { color: @ylw; }
 #idle_inhibitor.deactivated { color: @brblk; }
 #backlight { color: @ylw; }

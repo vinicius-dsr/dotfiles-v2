@@ -1,0 +1,68 @@
+#!/bin/bash
+# VPN Fortinet (openfortivpn) na waybar (custom/vpn).
+#   vpn status     JSON para a waybar
+#   vpn alternar   desconecta, ou pede a senha no rofi e conecta (clique)
+#   vpn log        mostra a saída do openfortivpn num terminal (clique direito)
+set -euo pipefail
+ajudante=/usr/local/lib/dotfiles/vpn-fortinet
+log=/run/vpn-fortinet/log
+sinal=14   # mesmo "signal" do custom/vpn na waybar
+
+json() { jq -cn --arg text "$1" --arg class "$2" --arg tooltip "$3" '{text:$text, class:$class, tooltip:$tooltip}'; }
+atualizar() { pkill -RTMIN+$sinal -x waybar || true; }
+rodando() { pgrep -x openfortivpn >/dev/null; }
+# "ppp0 10.1.2.3" da interface ppp com IPv4, ou nada.
+tunel() { ip -j -4 addr show 2>/dev/null | jq -r '[.[] | select(.ifname | startswith("ppp")) | select(.addr_info | length > 0)][0] // empty | "\(.ifname) \(.addr_info[0].local)"'; }
+avisar() { notify-send -a VPN -i network-vpn "$@" 2>/dev/null || true; }
+ultimo_erro() { grep -h 'ERROR:' "$log" 2>/dev/null | tail -n1 | sed 's/^ERROR: *//'; }
+
+case "${1:-status}" in
+  status)
+    if t=$(tunel) && [ -n "$t" ]; then
+      json "󰦝" "connected" "VPN conectada · ${t/ / · }"
+    elif rodando; then
+      json "󰦝" "connecting" "VPN conectando…"
+    else
+      json "󰦞" "off" "VPN desconectada (clique para conectar · direito: log)"
+    fi
+    ;;
+
+  alternar)
+    [ -x "$ajudante" ] || { avisar -u critical "VPN não configurada" "Rode o install.sh para instalar o ajudante."; exit 1; }
+    if rodando; then
+      sudo -n "$ajudante" desconectar
+      atualizar
+      avisar "VPN desconectada"
+      exit 0
+    fi
+
+    senha=$(rofi -dmenu -password -p '󰌾 ' -mesg 'Senha da VPN' -theme-str 'listview { enabled: false; } entry { placeholder: ""; }' </dev/null) || exit 0
+    [ -n "$senha" ] || exit 0
+    if ! printf '%s\n' "$senha" | sudo -n "$ajudante" conectar 2>/dev/null; then
+      avisar -u critical "Falha na VPN" "Não consegui iniciar o openfortivpn (sudo sem permissão?)."
+      exit 1
+    fi
+    unset senha
+    atualizar
+
+    # Acompanha a conexão em segundo plano para não travar a waybar.
+    (
+      for _ in $(seq 60); do
+        if t=$(tunel) && [ -n "$t" ]; then atualizar; avisar "VPN conectada" "${t/ / · }"; exit 0; fi
+        rodando || break
+        sleep 0.5
+      done
+      rodando && sudo -n "$ajudante" desconectar
+      atualizar
+      erro=$(ultimo_erro || true)
+      avisar -u critical "Falha na VPN" "${erro:-Não conectou em 30 s. Veja o log (clique direito no ícone).}"
+    ) >/dev/null 2>&1 &
+    disown
+    ;;
+
+  log)
+    exec setsid -f foot --title 'VPN · log' sh -c "tail -n 50 -F '$log' 2>/dev/null || { echo 'Sem log ainda.'; read -r _; }"
+    ;;
+
+  *) echo "Uso: vpn status|alternar|log"; exit 1 ;;
+esac

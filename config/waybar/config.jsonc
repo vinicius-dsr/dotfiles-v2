@@ -15,7 +15,8 @@
         "custom/cpucat",
         "custom/sep",
         "network",
-        "bluetooth",
+        "custom/vpn",
+        "custom/bluetooth",
         "wireplumber",
         "backlight",
         "idle_inhibitor",
@@ -138,13 +139,20 @@
         "on-click": "tui wifi"
     },
 
-    "bluetooth": {
-        "format": "󰂯",
-        "format-disabled": "󰂲",
-        "format-off": "󰂲",
-        "format-connected": "󰂱 {num_connections}",
-        "tooltip-format-connected": "{device_enumerate}",
-        "tooltip-format-enumerate-connected": "{device_alias} {device_battery_percentage}%",
+    "custom/vpn": {
+        "exec": "vpn status",
+        "return-type": "json",
+        "interval": 5,
+        "signal": 14,
+        "on-click": "vpn alternar",
+        "on-click-right": "vpn log"
+    },
+
+    "custom/bluetooth": {
+        "exec": "bluetooth-status",
+        "return-type": "json",
+        "interval": 10,
+        "signal": 9,
         "on-click": "tui bluetooth"
     },
 

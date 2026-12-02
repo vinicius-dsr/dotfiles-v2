@@ -62,6 +62,8 @@ cliphist
 networkmanager
 iwd
 impala
+# VPN Fortinet (custom/vpn na waybar; perfil em /etc/openfortivpn/config)
+openfortivpn
 # Bluetooth, áudio e energia (abertos pela waybar e por SUPER+CTRL+B/A/P)
 bluez
 bluez-utils

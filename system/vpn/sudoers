@@ -1,0 +1,3 @@
+# VPN Fortinet: o usuário conecta/desconecta pela waybar sem a senha do sudo.
+# Só o ajudante (root, só leitura) e só estes dois comandos. @USUARIO@ é trocado pelo install.sh.
+@USUARIO@ ALL=(root) NOPASSWD: /usr/local/lib/dotfiles/vpn-fortinet conectar, /usr/local/lib/dotfiles/vpn-fortinet desconectar

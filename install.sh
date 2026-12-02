@@ -91,6 +91,21 @@ if [ -f /etc/greetd/config.toml ] && ! cmp -s /etc/greetd/config.toml "$DOTFILES
 fi
 sudo install -m644 "$DOTFILES"/system/greetd/{config.toml,regreet.toml,regreet.css} /etc/greetd/
 
+# ---------------------------------------------------------------- VPN (openfortivpn)
+# Ajudante root (copiado, não linkado: o usuário não pode editá-lo) e sudo sem senha só para ele,
+# assim a waybar conecta/desconecta pedindo apenas a senha da VPN. O perfil fica em
+# /etc/openfortivpn/config (sem a senha) e não é tocado aqui.
+info "Configurando a VPN Fortinet na waybar"
+sudo install -D -o root -g root -m755 "$DOTFILES/system/vpn/vpn-fortinet" /usr/local/lib/dotfiles/vpn-fortinet
+sudoers_tmp="$(mktemp)"
+sed "s/@USUARIO@/$USER/" "$DOTFILES/system/vpn/sudoers" > "$sudoers_tmp"
+if sudo visudo -cf "$sudoers_tmp" >/dev/null; then
+  sudo install -o root -g root -m440 "$sudoers_tmp" /etc/sudoers.d/dotfiles-vpn
+else
+  warn "Regra de sudo da VPN inválida; não instalada"
+fi
+rm -f "$sudoers_tmp"
+
 # ---------------------------------------------------------------- cores do wallpaper
 # Gera as cores de todos os apps (matugen). Na reinstalação, mantém o wallpaper atual.
 info "Gerando as cores a partir do wallpaper"

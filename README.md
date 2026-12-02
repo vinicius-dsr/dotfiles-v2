@@ -90,7 +90,8 @@ flutuante no centro, e o mesmo atalho fecha.
 
 | Item | Waybar | Clique | Atalho | App |
 |---|---|---|---|---|
-| Wi-Fi | sinal + nome da rede | abre | SUPER+CTRL+N | `impala` |
+| Wi-Fi | ícone + % do sinal (rede no tooltip) | abre | SUPER+CTRL+N | `impala` |
+| VPN | 󰦝 verde conectada, cinza desconectada | conecta/desconecta (pede a senha no rofi); direito: log | — | `openfortivpn` |
 | Bluetooth | ícone + nº conectados | abre | SUPER+CTRL+B | `bluetui` |
 | Áudio | volume (rolar ajusta) | abre / botão direito = mudo | SUPER+CTRL+A | `wiremix` |
 | Brilho | % (rolar ajusta) | — | teclas de brilho | `brightnessctl` |

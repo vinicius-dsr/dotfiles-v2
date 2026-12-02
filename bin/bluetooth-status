@@ -1,0 +1,111 @@
+#!/bin/bash
+# Status do Bluetooth para a Waybar (custom/bluetooth).
+# Mostra ícone de fone + bateria quando conectado a áudio, senão estado genérico.
+set -euo pipefail
+
+json() {
+  local text="$1" class="$2" tooltip="$3"
+  jq -cn --arg text "$text" --arg class "$class" --arg tooltip "$tooltip" \
+    '{text:$text, class:$class, tooltip:$tooltip}'
+}
+
+bt_show() {
+  bluetoothctl show 2>/dev/null || true
+}
+
+bt_info() {
+  bluetoothctl info "$1" 2>/dev/null || true
+}
+
+# Verifica se controlador existe/está ligado
+show_out="$(bt_show)"
+if [ -z "$show_out" ]; then
+  json "󰂲" "off" "Bluetooth indisponível"
+  exit 0
+fi
+
+powered=$(awk '/Powered:/ {print $2; exit}' <<<"$show_out")
+if [ "$powered" != "yes" ]; then
+  json "󰂲" "off" "Bluetooth desligado"
+  exit 0
+fi
+
+mapfile -t connected_macs < <(bluetoothctl devices Connected 2>/dev/null | awk '{print $2}')
+if [ "${#connected_macs[@]}" -eq 0 ]; then
+  json "󰂯" "on" "Bluetooth ligado"
+  exit 0
+fi
+
+is_audio_device() {
+  local info="$1"
+  local icon uuid
+  icon=$(awk -F': ' '/Icon:/ {print tolower($2); exit}' <<<"$info")
+  uuid=$(awk -F': ' '/UUID:/ {print tolower($2)}' <<<"$info")
+  [[ "$icon" == *audio-headset* || "$icon" == *audio-headphones* || "$icon" == *headset* || "$icon" == *headphone* ]] && return 0
+  [[ "$uuid" == *audio* || "$uuid" == *headset* || "$uuid" == *handsfree* || "$uuid" == *a2dp* ]] && return 0
+  return 1
+}
+
+battery_pct() {
+  local info="$1"
+  # "Battery Percentage: 0x4d (77)" ou variações
+  local pct
+  pct=$(awk -F'[()]' '/Battery Percentage:/ {gsub(/[^0-9]/,"",$2); if ($2!="") print $2; exit}' <<<"$info")
+  if [ -z "$pct" ]; then
+    pct=$(awk '/Battery Percentage:/ {for(i=1;i<=NF;i++) if($i ~ /^[0-9]+$/){print $i; exit}}' <<<"$info")
+  fi
+  printf '%s' "$pct"
+}
+
+pick_mac=""
+pick_info=""
+pick_is_audio=0
+fallback_mac=""
+fallback_info=""
+
+for mac in "${connected_macs[@]}"; do
+  [ -n "$mac" ] || continue
+  info="$(bt_info "$mac")"
+  [ -n "$info" ] || continue
+  if [ -z "$fallback_mac" ]; then
+    fallback_mac="$mac"
+    fallback_info="$info"
+  fi
+  if is_audio_device "$info"; then
+    pick_mac="$mac"
+    pick_info="$info"
+    pick_is_audio=1
+    break
+  fi
+done
+
+if [ -z "$pick_mac" ]; then
+  pick_mac="$fallback_mac"
+  pick_info="$fallback_info"
+fi
+
+alias=$(awk -F': ' '/Alias:/ {print $2; exit}' <<<"$pick_info")
+[ -n "$alias" ] || alias="$pick_mac"
+battery=$(battery_pct "$pick_info")
+count="${#connected_macs[@]}"
+
+if [ "$pick_is_audio" -eq 1 ]; then
+  if [ -n "$battery" ]; then
+    text="󰋋 ${battery}%"
+    tooltip="${alias} · ${battery}%"
+  else
+    text="󰋋"
+    tooltip="${alias}"
+  fi
+  if [ "$count" -gt 1 ]; then
+    tooltip="${tooltip} (+$((count - 1)) conectado(s))"
+  fi
+  json "$text" "connected-audio" "$tooltip"
+  exit 0
+fi
+
+if [ "$count" -gt 1 ]; then
+  json "󰂱 ${count}" "connected" "$count dispositivos conectados"
+else
+  json "󰂱" "connected" "$alias"
+fi

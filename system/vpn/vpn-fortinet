@@ -1,0 +1,37 @@
+#!/bin/bash
+# Ajudante root da VPN Fortinet. Instalado pelo install.sh em /usr/local/lib/dotfiles/vpn-fortinet
+# (root, só leitura) e liberado no sudo sem senha só para estes dois comandos:
+#   vpn-fortinet conectar      senha pela entrada padrão (nunca em argumento nem em arquivo)
+#   vpn-fortinet desconectar
+# O perfil (gateway, usuário, certificado) fica em /etc/openfortivpn/config, sem a senha.
+set -euo pipefail
+export PATH=/usr/bin:/usr/sbin
+
+[ "$(id -u)" -eq 0 ] || { echo "Rode via sudo." >&2; exit 1; }
+config=/etc/openfortivpn/config
+dir=/run/vpn-fortinet
+
+case "${1:-}" in
+  conectar)
+    if pgrep -x openfortivpn >/dev/null; then echo "Já está conectada ou conectando." >&2; exit 1; fi
+    [ -f "$config" ] || { echo "Perfil não encontrado: $config" >&2; exit 1; }
+    IFS= read -r senha || true
+    [ -n "$senha" ] || { echo "Senha vazia." >&2; exit 1; }
+
+    # Log legível pelo usuário que chamou (o openfortivpn não escreve a senha nele).
+    install -d -m755 "$dir"
+    install -m600 /dev/null "$dir/log"
+    if [ -n "${SUDO_USER:-}" ] && id -u "$SUDO_USER" >/dev/null 2>&1; then chown "$SUDO_USER" "$dir/log"; fi
+
+    # Sem terminal, o openfortivpn lê a senha da entrada padrão (o printf é builtin: não aparece no ps).
+    printf '%s\n' "$senha" | setsid -f openfortivpn -c "$config" >>"$dir/log" 2>&1
+    ;;
+  desconectar)
+    # SIGINT: o openfortivpn desfaz rotas e DNS antes de sair.
+    pkill -INT -x openfortivpn || true
+    ;;
+  *)
+    echo "Uso: vpn-fortinet conectar|desconectar" >&2
+    exit 2
+    ;;
+esac
