@@ -44,6 +44,10 @@ output_path = "~/.config/swayosd/colors-matugen.css"
 input_path = "~/.config/matugen/templates/foot-colors.ini"
 output_path = "~/.config/foot/colors-matugen.ini"
 
+[templates.nvim]
+input_path = "~/.config/matugen/templates/nvim-colors.lua"
+output_path = "~/.config/nvim/lua/config/palette.lua"
+
 # Tela de login (ReGreet): o script `wallpaper` copia para /var/lib/greeter-tema/.
 [templates.greeter]
 input_path = "~/.config/matugen/templates/greeter-colors.css"

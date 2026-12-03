@@ -13,3 +13,4 @@ config/mako/colors-matugen
 config/swayosd/colors-matugen.css
 config/foot/colors-matugen.ini
 config/rofi/icon-theme.rasi
+config/nvim/lua/config/palette.lua
