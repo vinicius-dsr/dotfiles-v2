@@ -9,6 +9,9 @@ local function current_wallpaper()
 end
 
 hl.on("hyprland.start", function()
+  -- Secret Service (chaveiro) para apps que guardam credenciais, ex.: ZapFast.
+  hl.exec_cmd("dbus-update-activation-environment --systemd --all")
+  hl.exec_cmd("gnome-keyring-daemon --start --components=secrets")
   hl.exec_cmd("waybar")
   hl.exec_cmd("swaybg -m fill -i '" .. current_wallpaper():gsub("'", "'\\''") .. "'")
   hl.exec_cmd("hypridle")
