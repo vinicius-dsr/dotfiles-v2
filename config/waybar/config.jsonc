@@ -170,13 +170,22 @@
     },
 
     "custom/notificacoes": {
-        "exec": "notificacoes status",
+        "exec": "swaync-client -swb",
+        "exec-if": "which swaync-client",
         "return-type": "json",
-        "interval": 30,
-        "signal": 8,
-        "on-click": "notificacoes dnd",
-        "on-click-right": "notificacoes historico",
-        "on-click-middle": "makoctl dismiss --all"
+        "format": "{icon}",
+        "tooltip": true,
+        "format-icons": {
+            "notification": "󰂚",
+            "none": "󰂜",
+            "dnd-notification": "󰂛",
+            "dnd-none": "󰂛",
+            "inhibited-notification": "󰂛",
+            "inhibited-none": "󰂛"
+        },
+        "on-click": "swaync-client -t -sw",
+        "on-click-right": "swaync-client -d -sw",
+        "on-click-middle": "swaync-client -C -sw"
     },
 
     "custom/sep": {

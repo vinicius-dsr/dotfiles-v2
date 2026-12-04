@@ -161,4 +161,5 @@ button:hover {
 
 /* Notificações */
 #custom-notificacoes { padding: 0 6px; color: @fg; }
-#custom-notificacoes.dnd { color: @red; }
+#custom-notificacoes.dnd-none,
+#custom-notificacoes.dnd-notification { color: @red; }

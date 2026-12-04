@@ -90,7 +90,7 @@ if [ -n "${WAYLAND_DISPLAY:-}" ]; then
   gsettings set org.gnome.desktop.interface gtk-theme '' 2>/dev/null || true
   gsettings set org.gnome.desktop.interface gtk-theme "adw-gtk3-$mode" 2>/dev/null || true
   gsettings set org.gnome.desktop.interface color-scheme "prefer-$mode" 2>/dev/null || true
-  makoctl reload 2>/dev/null || true                     # notificações
+  swaync-client -rs -sw 2>/dev/null || true              # notificações: recarrega o CSS
   [ -z "$icons" ] || gsettings set org.gnome.desktop.interface icon-theme "$icons" 2>/dev/null || true
   if pkill -x swayosd-server; then                       # pop-ups: recarrega as cores
     setsid -f swayosd-server >/dev/null 2>&1

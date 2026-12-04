@@ -175,13 +175,13 @@ bind("XF86AudioPrev", "Faixa anterior", osd .. "--playerctl prev", locked)
 bind("XF86AudioPlay", "Play/pause", osd .. "--playerctl play-pause", locked)
 bind("XF86AudioPause", "Play/pause", osd .. "--playerctl play-pause", locked)
 
----------------- Notificações (mako) ----------------
-bind("SUPER + comma", "Dispensar notificação", "makoctl dismiss")
-bind("SUPER + SHIFT + comma", "Dispensar todas", "makoctl dismiss --all")
-bind("SUPER + ALT + comma", "Dispensar notificação", "makoctl dismiss")
-bind("SUPER + CTRL + comma", "Ações da última notificação (teclado)", "notificacoes acoes")
-bind("SUPER + SHIFT + ALT + comma", "Histórico de notificações", "notificacoes historico")
-bind("SUPER + CTRL + ALT + comma", "Não perturbe", "notificacoes dnd")
+---------------- Notificações (swaync) ----------------
+bind("SUPER + comma", "Fechar última notificação", "swaync-client --close-latest -sw")
+bind("SUPER + SHIFT + comma", "Fechar todas as notificações", "swaync-client -C -sw")
+bind("SUPER + ALT + comma", "Fechar última notificação", "swaync-client --close-latest -sw")
+bind("SUPER + CTRL + comma", "Primeira ação da última notificação (ex.: Editar)", "swaync-client -a 0 -sw")
+bind("SUPER + SHIFT + ALT + comma", "Central de notificações (histórico)", "swaync-client -op -sw")
+bind("SUPER + CTRL + ALT + comma", "Não perturbe", "swaync-client -d -sw")
 
 ---------------- Zoom ----------------
 bind("SUPER + CTRL + Z", "Zoom +", function()

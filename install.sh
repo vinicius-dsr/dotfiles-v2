@@ -42,7 +42,7 @@ for dir in "$DOTFILES"/config/*/; do
 done
 
 # Links de configs que saíram do repo (kitty, fuzzel) ficam quebrados: remove.
-for old in kitty fuzzel; do
+for old in kitty fuzzel notificacoes; do
   if [ -L "$CONFIG/$old" ] && [ ! -e "$CONFIG/$old" ]; then rm "$CONFIG/$old"; fi
 done
 

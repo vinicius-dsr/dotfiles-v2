@@ -231,6 +231,14 @@ hl.layer_rule({
   ignore_alpha = 0.1,
 })
 
+-- Painel do swaync translúcido: desfoca o wallpaper atrás dele.
+hl.layer_rule({
+  name = "swaync-blur",
+  match = { namespace = "^swaync-control-center$" },
+  blur = true,
+  ignore_alpha = 0.1,
+})
+
 -- Layer rules also return a handle.
 -- local overlayLayerRule = hl.layer_rule({
 --     name  = "no-anim-overlay",

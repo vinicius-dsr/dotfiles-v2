@@ -1,5 +1,5 @@
 #!/bin/bash
-# Avisa (mako) quando a bateria fica baixa e descarregando. Iniciado pelo Hyprland.
+# Avisa (swaync) quando a bateria fica baixa e descarregando. Iniciado pelo Hyprland.
 limite=${1:-10}
 avisado=0
 while sleep 60; do

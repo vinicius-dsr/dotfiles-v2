@@ -21,7 +21,7 @@ fish
 waybar
 rofi
 swaybg
-mako
+swaync
 neovim
 fastfetch
 cava
