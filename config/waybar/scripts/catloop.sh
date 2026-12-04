@@ -43,15 +43,15 @@ while true; do
 
   CPU_USAGE=$utilization
 
-  SPEED=$(awk -v u="$CPU_USAGE" 'BEGIN {
-    printf "%.2f", 0.22 - (u * 0.10)
+  # Calcula a velocidade (com piso de 0.05) e sinaliza CPU ociosa num só awk,
+  # sem depender de bc (bash só compara inteiros).
+  read -r SPEED idle < <(awk -v u="$CPU_USAGE" 'BEGIN {
+    s = 0.22 - (u * 0.10)
+    if (s < 0.05) s = 0.05
+    printf "%.2f %d\n", s, (u < 0.02)
   }')
 
-  if (($(echo "$SPEED < 0.05" | bc -l))); then
-    SPEED=0.05
-  fi
-
-  if (($(echo "$CPU_USAGE < 0.02" | bc -l))); then
+  if [ "$idle" -eq 1 ]; then
     COUNT=$((COUNT + 1))
   else
     COUNT=0
