@@ -12,7 +12,8 @@ if status is-interactive
     end
     if type -q bat
         set -gx BAT_THEME ansi          # cores do terminal, ou seja, do wallpaper
-        alias cat 'bat --plain'
+        # cat deve só imprimir: sem paginação (aqui não há less instalado).
+        alias cat 'bat --plain --paging=never'
     end
     alias v nvim
     alias g git
