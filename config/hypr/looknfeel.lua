@@ -239,6 +239,13 @@ hl.layer_rule({
   ignore_alpha = 0.1,
 })
 
+-- slurp: sem fade-out, o overlay some na hora e não entra na captura do grim.
+hl.layer_rule({
+  name = "selecao-sem-animacao",
+  match = { namespace = "^selection$" },
+  no_anim = true,
+})
+
 -- Layer rules also return a handle.
 -- local overlayLayerRule = hl.layer_rule({
 --     name  = "no-anim-overlay",

@@ -9,8 +9,19 @@ set -euo pipefail
 dir="$(xdg-user-dir PICTURES 2>/dev/null || echo "$HOME/Pictures")/Capturas"
 mkdir -p "$dir"
 
+# O slurp desenha um layer "selection": esperar ele sumir evita que a seleção
+# (e o fade-out do Hyprland) apareça na imagem do grim.
+esperar_selecao() {
+  local i=0
+  while hyprctl layers -j 2>/dev/null \
+    | jq -e 'any(.[]; any(.levels[]; any(.[]; .namespace == "selection")))' >/dev/null; do
+    i=$((i + 1)); [ "$i" -ge 100 ] && break    # teto de ~1s
+    sleep 0.01
+  done
+}
+
 case "${1:-area}" in
-  area)   geo=$(slurp) || exit 0; sleep 0.2 ;;
+  area)   geo=$(slurp) || exit 0; esperar_selecao ;;
   tela)   saida=$(hyprctl monitors -j | jq -r '.[] | select(.focused).name') ;;
   janela) geo=$(hyprctl activewindow -j | jq -r 'if .at then "\(.at[0]),\(.at[1]) \(.size[0])x\(.size[1])" else empty end')
           [ -n "$geo" ] || exit 0 ;;
