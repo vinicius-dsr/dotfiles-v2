@@ -239,6 +239,14 @@ hl.layer_rule({
   ignore_alpha = 0.1,
 })
 
+-- Popups do swaync translúcidos, no mesmo estilo da barra.
+hl.layer_rule({
+  name = "swaync-popup-blur",
+  match = { namespace = "^swaync-notification-window$" },
+  blur = true,
+  ignore_alpha = 0.1,
+})
+
 -- slurp: sem fade-out, o overlay some na hora e não entra na captura do grim.
 hl.layer_rule({
   name = "selecao-sem-animacao",
