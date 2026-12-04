@@ -30,7 +30,7 @@
         "custom/ai-usagebar",
         "clock",
         "custom/notificacoes",
-        "tray"
+        "group/tray"
     ],
 
     "hyprland/workspaces": {
@@ -70,6 +70,24 @@
         "on-click": "tui audio",
         "on-click-right": "pamixer -t",
         "tooltip-format": "{node_name}"
+    },
+
+    // Bandeja recolhível: a seta fica fixa; os ícones só aparecem no hover.
+    // Some inteira quando não há nenhum app com ícone de tray.
+    "group/tray": {
+        "orientation": "horizontal",
+        "modules": ["custom/tray-seta", "tray"],
+        "drawer": {
+            "transition-duration": 150,
+            "reveal-delay": 80,
+            "transition-left-to-right": false,
+            "empty-if-drawer-empty": true
+        }
+    },
+
+    "custom/tray-seta": {
+        "format": "",
+        "tooltip": false
     },
 
     "tray": {

@@ -121,6 +121,28 @@ button:hover {
     border-bottom: 0px solid @blu;
 }
 
+/* Seta da bandeja recolhível (group/tray no config.jsonc). */
+#custom-tray-seta {
+    padding: 0 4px 0 6px;
+    color: @cyn;
+    font-size: 13px;
+}
+#custom-tray-seta:hover {
+    color: @mag;
+}
+
+/* Gaveta aberta (o Waybar põe .expanded no grupo). */
+#tray.expanded #custom-tray-seta {
+    color: @mag;
+}
+
+/* Sem nenhum app no tray, a seta também some. */
+#tray.empty {
+    padding: 0;
+    margin: 0;
+    opacity: 0;
+}
+
 #custom-arch {
   font-size: 15px;
   color: @grn;
