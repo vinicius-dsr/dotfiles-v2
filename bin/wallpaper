@@ -74,12 +74,14 @@ tem_icones "$icons" || icons=""                         # Colloid não instalado
 mkdir -p "$HOME/.config/rofi"
 printf 'configuration { %s}\n' "${icons:+icon-theme: \"$icons\"; }" > "$HOME/.config/rofi/icon-theme.rasi"
 
-# Tela de login (ReGreet): fundo e cores numa pasta que o usuário `greeter` lê (criada pelo install.sh).
+# Tela de login (hyprlogin e ReGreet de reserva): fundo e cores numa pasta que o usuário
+# `greeter` lê (criada pelo install.sh).
 greeter=/var/lib/greeter-tema
 if [ -d "$greeter" ] && [ -w "$greeter" ]; then
   cp -f "$img" "$greeter/wallpaper"
+  cp -f "$state/hyprlogin-colors.conf" "$greeter/hyprlogin-colors.conf" 2>/dev/null || true
   cp -f "$state/greeter-colors.css" "$greeter/colors.css" 2>/dev/null || true
-  chmod 644 "$greeter/wallpaper" "$greeter/colors.css" 2>/dev/null || true
+  chmod 644 "$greeter/wallpaper" "$greeter/hyprlogin-colors.conf" "$greeter/colors.css" 2>/dev/null || true
 fi
 
 # Aplica nos apps abertos (só dentro do Hyprland).

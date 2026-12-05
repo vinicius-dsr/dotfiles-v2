@@ -18,24 +18,40 @@ do Omarchy**, sem depender do Omarchy.
    ~/dotfiles/install.sh
    sudo reboot
    ```
-3. Depois do reboot aparece a tela de login (greetd + ReGreet). Na primeira vez, escolha a sessão
-   **Hyprland**; ela fica lembrada.
+   A tela de login `hyprlogin` vem do AUR: o `install.sh` usa `yay` ou `paru`. Sem nenhum dos dois,
+   ele mantém o ReGreet (a tela de login antiga) para não deixar você sem login.
+3. Depois do reboot aparece a tela de login (greetd + hyprlogin, fork do Hyprlock). O usuário já
+   vem preenchido; digite a senha e a sessão **Hyprland** inicia.
 4. Com o HDMI conectado: `monitor-principal hdmi` (ou `notebook`).
 
 O `install.sh` instala os pacotes de `packages.txt`, faz backup das configs existentes em
 `~/.config-backup-<data>/`, cria symlinks de `config/*` para `~/.config/` e de `bin/*` para
-`~/.local/bin/`, instala as fontes da waybar e configura a tela de login (greetd + ReGreet). Pode rodar de novo
-quando quiser. Como são symlinks, editar `~/.config/...` já edita o repo: é só `git commit`.
+`~/.local/bin/`, instala as fontes da waybar e configura a tela de login (greetd + hyprlogin, com
+ReGreet de reserva). Pode rodar de novo quando quiser. Como são symlinks, editar `~/.config/...` já
+edita o repo: é só `git commit`.
 
 ### Tela de login
 
-greetd + ReGreet num `cage`, no tty1. Configs em `system/greetd/` (copiadas para `/etc/greetd/` pelo
-`install.sh`). O fundo e as cores acompanham o wallpaper: o script `wallpaper` copia a imagem e as cores
-para `/var/lib/greeter-tema/`.
+greetd + [hyprlogin](https://github.com/AuthenticSm1les/hyprlogin) no tty1. O hyprlogin é um fork do
+Hyprlock, então a tela de login usa o mesmo fundo, blur, fontes, relógio, campo de senha e botões de
+energia do `hyprlock.conf`. Configs em `system/hyprlogin/`: o `hyprlogin.conf` e a sessão Hyprland
+vão para `/etc/hyprlogin/` e o `greetd-config.toml` para `/etc/greetd/config.toml` (pelo `install.sh`);
+a sessão Hyprland do greeter reaproveita `monitors.lua` e `input.lua`. Depois de mudar esses dois
+arquivos, rode o `install.sh` de novo para regenerar `/etc/hyprlogin/hyprland-greeter.lua`.
 
-- Se a tela não abrir: CTRL+ALT+F2 dá um login de texto; lá dá para rodar `start-hyprland`.
+O pacote vem do AUR: o `install.sh` instala com `yay` ou `paru`. Sem nenhum dos dois, ele avisa e
+mantém o ReGreet, que continua instalado como reserva (`system/greetd/`, `greetd-regreet` + `cage`).
+
+O fundo e as cores acompanham o wallpaper: o script `wallpaper` gera `hyprlogin-colors.conf` e copia
+a imagem + as cores para `/var/lib/greeter-tema/`, que o usuário `greeter` consegue ler.
+
+- Se a tela não abrir: CTRL+ALT+F2 dá um login de texto; veja `journalctl -b -u greetd` e, se preciso,
+  rode `start-hyprland`. Para o log detalhado do greeter, troque o `command` de
+  `/etc/greetd/config.toml` por `env HYPRLOGIN_DEBUG=1 start-hyprland -- --config /etc/hyprlogin/hyprland-greeter.lua`
+  e leia `/var/cache/hyprlogin/debug.log`.
 - Voltar ao login pelo TTY: `sudo systemctl disable greetd` e acrescentar ao `~/.bash_profile`:
   `[ -z "$WAYLAND_DISPLAY" ] && [ "$XDG_VTNR" = 1 ] && exec start-hyprland`
+- Voltar ao ReGreet: `sudo install -m644 ~/dotfiles/system/greetd/config.toml /etc/greetd/` e reinicie.
 
 Capturas: são salvas em `~/Imagens/Capturas` e copiadas na hora; clique na notificação para
 editar no Gradia (cortar, setas, texto, desfoque, fundo).
@@ -51,6 +67,8 @@ editar no Gradia (cortar, setas, texto, desfoque, fundo).
 | `config/hypr/input.lua` | Teclado `br`, repetição, touchpad |
 | `config/hypr/looknfeel.lua` | Gaps, blur, animações e regras de janela do rice |
 | `config/hypr/hyprlock.conf` / `hypridle.conf` | Tela de bloqueio; bloqueia aos 5 min, suspende aos 15 |
+| `system/hyprlogin/` | Tela de login (hyprlogin, fork do Hyprlock): config do greeter e do greetd |
+| `system/greetd/` | ReGreet de reserva, caso o hyprlogin não esteja instalado |
 | `bin/monitor-principal` | `monitor-principal hdmi\|notebook`: decide quem fica com os workspaces 1-10 |
 | `bin/menu-sistema` | Menu de energia (SUPER+ESC) |
 | `bin/tui` | Abre/fecha Wi-Fi, Bluetooth, áudio e btop em janela flutuante |
@@ -68,7 +86,7 @@ As cores **vêm do wallpaper**. O script `wallpaper` (ou **SUPER+CTRL+SPACE** / 
 abre a lista de `~/.config/wallpaper/` no rofi (com miniaturas), troca o fundo e gera uma paleta Material You com o
 [matugen](https://github.com/InioX/matugen). A paleta é aplicada na hora em:
 
-foot + starship · waybar · rofi · notificações (swaync) · bordas e abas (SUPER+G) do Hyprland · hyprlock (cores e fundo) · cava · apps GTK (adw-gtk3)
+foot + starship · waybar · rofi · notificações (swaync) · bordas e abas (SUPER+G) do Hyprland · hyprlock e tela de login (cores e fundo) · cava · apps GTK (adw-gtk3)
 
 ```sh
 wallpaper                      # escolher pelo rofi

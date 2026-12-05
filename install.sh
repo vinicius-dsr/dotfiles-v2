@@ -78,18 +78,95 @@ if [ "$(cat /usr/share/icons/Colloid/.dotfiles-versao 2>/dev/null)" != "$COLLOID
   rm -rf "$tmp"
 fi
 
-# ---------------------------------------------------------------- tela de login (greetd + ReGreet)
-# Fundo e cores da tela de login ficam numa pasta do usuário que o `greeter` só lê;
-# o script `wallpaper` atualiza a cada troca, sem pedir senha.
-info "Configurando a tela de login (greetd + ReGreet)"
+# ---------------------------------------------------------------- tela de login (greetd)
+# O hyprlogin é um fork do Hyprlock: a tela de login usa o mesmo blur, fontes e cores do
+# hyprlock. O ReGreet continua instalado como reserva; se o hyprlogin não estiver disponível,
+# o greetd segue com ele (config em system/greetd/).
+# Fundo e cores ficam numa pasta que o `greeter` só lê; o script `wallpaper` atualiza a cada
+# troca, sem pedir senha.
+info "Configurando a tela de login (greetd + hyprlogin)"
 sudo install -d -o "$USER" -m755 /var/lib/greeter-tema
 sudo install -d -m755 /etc/greetd
-if [ -f /etc/greetd/config.toml ] && ! cmp -s /etc/greetd/config.toml "$DOTFILES/system/greetd/config.toml"; then
-  mkdir -p "$BACKUP"
-  sudo cp /etc/greetd/config.toml "$BACKUP/greetd-config.toml"
-  warn "Backup: /etc/greetd/config.toml -> $BACKUP/greetd-config.toml"
+sudo install -m644 "$DOTFILES"/system/greetd/{regreet.toml,regreet.css} /etc/greetd/
+
+# hyprlogin não está nos repositórios oficiais: instala do AUR, se houver um ajudante.
+if ! command -v hyprlogin >/dev/null; then
+  if command -v yay >/dev/null; then
+    info "Instalando o hyprlogin (AUR) com yay"
+    yay -S --needed --noconfirm hyprlogin || warn "Não consegui instalar o hyprlogin"
+  elif command -v paru >/dev/null; then
+    info "Instalando o hyprlogin (AUR) com paru"
+    paru -S --needed --noconfirm hyprlogin || warn "Não consegui instalar o hyprlogin"
+  else
+    warn "hyprlogin (AUR) não instalado: instale yay ou paru e rode de novo"
+  fi
 fi
-sudo install -m644 "$DOTFILES"/system/greetd/{config.toml,regreet.toml,regreet.css} /etc/greetd/
+
+if command -v hyprlogin >/dev/null; then
+  sudo install -d -m755 /etc/hyprlogin
+  # Cache do "lembrar usuário/sessão" (tmpfiles do pacote; fallback caso não exista).
+  sudo systemd-tmpfiles --create hyprlogin.conf >/dev/null 2>&1 ||
+    sudo install -d -o greeter -g greeter -m750 /var/cache/hyprlogin
+
+  # Tema mínimo para o primeiro boot; o `wallpaper` no fim do script sobrescreve com as cores reais.
+  if [ ! -f /var/lib/greeter-tema/hyprlogin-colors.conf ] || [ ! -f /var/lib/greeter-tema/wallpaper ]; then
+    install -m644 "$DOTFILES/config/wallpaper/starwars.png" /var/lib/greeter-tema/wallpaper
+    printf '$accent = rgb(7aa2f7)\n$text = rgba(e2e2e2cc)\n$box = rgba(13131366)\n$error = rgb(ffb4ab)\n$wallpaper = /var/lib/greeter-tema/wallpaper\n' \
+      > /var/lib/greeter-tema/hyprlogin-colors.conf
+  fi
+
+  # O usuário padrão é preenchido aqui, sem deixar seu nome fixo no repositório público.
+  conf="$(mktemp)"
+  {
+    cat "$DOTFILES/system/hyprlogin/hyprlogin.conf"
+    printf '\nsessions:default_user = %s\nsessions:default_session = hyprland.desktop\n' "$USER"
+  } > "$conf"
+
+  # Sessão Hyprland do greeter: mesmos monitores/escala e teclado da sessão normal.
+  lua="$(mktemp)"
+  login_lang="${LANG:-$(sed -n 's/^LANG=//p' /etc/locale.conf 2>/dev/null)}"
+  login_lang="${login_lang:-C.UTF-8}"
+  {
+    echo '-- Gerado pelo install.sh: sessão Hyprland do hyprlogin. Não edite.'
+    printf 'hl.env("LANG", "%s")\n' "$login_lang"
+    printf 'hl.env("LC_TIME", "%s")\n' "$login_lang"
+    echo 'hl.config({ misc = { disable_hyprland_logo = true, disable_splash_rendering = true, force_default_wallpaper = 0 } })'
+    echo
+    echo '-- Mesmos monitores, escala e teclado da sessão normal.'
+    cat "$DOTFILES/config/hypr/monitors.lua"
+    echo
+    cat "$DOTFILES/config/hypr/input.lua"
+    echo
+    echo 'hl.on("hyprland.start", function() hl.exec_cmd("hyprlogin") end)'
+  } > "$lua"
+
+  # Backup do que for diferente antes de sobrescrever.
+  for pair in \
+    "/etc/greetd/config.toml:$DOTFILES/system/hyprlogin/greetd-config.toml" \
+    "/etc/hyprlogin/hyprlogin.conf:$conf" \
+    "/etc/hyprlogin/hyprland-greeter.lua:$lua"; do
+    dst="${pair%%:*}"; src="${pair#*:}"
+    if [ -f "$dst" ] && ! cmp -s "$dst" "$src"; then
+      mkdir -p "$BACKUP"
+      sudo cp "$dst" "$BACKUP/$(basename "$dst")"
+      warn "Backup: $dst -> $BACKUP/$(basename "$dst")"
+    fi
+  done
+
+  sudo install -m644 "$DOTFILES/system/hyprlogin/greetd-config.toml" /etc/greetd/config.toml
+  sudo install -m644 "$conf" /etc/hyprlogin/hyprlogin.conf
+  sudo install -m644 "$lua" /etc/hyprlogin/hyprland-greeter.lua
+  rm -f "$conf" "$lua"
+  info "Tela de login: hyprlogin (usuário padrão: $USER)"
+else
+  if [ -f /etc/greetd/config.toml ] && ! cmp -s /etc/greetd/config.toml "$DOTFILES/system/greetd/config.toml"; then
+    mkdir -p "$BACKUP"
+    sudo cp /etc/greetd/config.toml "$BACKUP/greetd-config.toml"
+    warn "Backup: /etc/greetd/config.toml -> $BACKUP/greetd-config.toml"
+  fi
+  sudo install -m644 "$DOTFILES/system/greetd/config.toml" /etc/greetd/config.toml
+  warn "Tela de login: ReGreet (reserva)"
+fi
 
 # ---------------------------------------------------------------- VPN (openfortivpn)
 # Ajudante root (copiado, não linkado: o usuário não pode editá-lo) e sudo sem senha só para ele,

@@ -6,7 +6,8 @@ python
 hyprland
 hyprlock
 hypridle
-# Tela de login
+# Tela de login: hyprlogin (fork do Hyprlock) vem do AUR pelo install.sh.
+# O ReGreet + cage ficam como reserva caso o hyprlogin não esteja disponível.
 greetd
 greetd-regreet
 cage

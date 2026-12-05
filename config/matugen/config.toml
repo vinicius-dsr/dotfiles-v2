@@ -48,7 +48,12 @@ output_path = "~/.config/foot/colors-matugen.ini"
 input_path = "~/.config/matugen/templates/nvim-colors.lua"
 output_path = "~/.config/nvim/lua/config/palette.lua"
 
-# Tela de login (ReGreet): o script `wallpaper` copia para /var/lib/greeter-tema/.
+# Tela de login: o script `wallpaper` copia para /var/lib/greeter-tema/.
+# `hyprlogin` é o greeter atual (mesmas cores do hyprlock); `greeter` é o ReGreet de reserva.
+[templates.hyprlogin]
+input_path = "~/.config/matugen/templates/hyprlogin-colors.conf"
+output_path = "~/.local/state/wallpaper/hyprlogin-colors.conf"
+
 [templates.greeter]
 input_path = "~/.config/matugen/templates/greeter-colors.css"
 output_path = "~/.local/state/wallpaper/greeter-colors.css"

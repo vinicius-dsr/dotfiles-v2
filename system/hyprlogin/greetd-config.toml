@@ -1,0 +1,7 @@
+# greetd: abre a tela de login (hyprlogin) no tty1. Instalado em /etc/greetd/ pelo install.sh.
+[terminal]
+vt = 1
+
+[default_session]
+command = "start-hyprland -- --config /etc/hyprlogin/hyprland-greeter.lua"
+user = "greeter"
