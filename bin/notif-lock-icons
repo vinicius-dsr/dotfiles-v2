@@ -197,7 +197,10 @@ class State:
             # Hyprlock sem deixar nada visível. `alpha="0"` é inválido no Pango.
             return '<span alpha="1">.</span>'
         ordered = sorted(self.apps.values(), key=lambda app: int(app["last_seen"]))
-        return " ".join(str(app["glyph"]) for app in ordered)
+        # NBSP nas pontas: os glifos do Nerd Font costumam ser mais largos que o
+        # avanço da fonte, e o Hyprlock corta o que passa dos extents lógicos.
+        # NBSP não é removido pelo text_trim e garante a margem necessária.
+        return "\u00a0" + " ".join(str(app["glyph"]) for app in ordered) + "\u00a0"
 
     def write(self, force: bool = False) -> None:
         text = self.text()
