@@ -1,6 +1,7 @@
 # Pacotes oficiais (pacman). Uma por linha; linhas com # são ignoradas.
 base-devel
 git
+python
 # Hyprland e ecossistema
 hyprland
 hyprlock

@@ -56,6 +56,7 @@ editar no Gradia (cortar, setas, texto, desfoque, fundo).
 | `bin/tui` | Abre/fecha Wi-Fi, Bluetooth, áudio e btop em janela flutuante |
 | `bin/perfil-energia`, `bin/bateria-baixa` | Perfil de energia e aviso de bateria |
 | `config/swaync/` | Notificações: popup com botão de fechar, ações e central de histórico |
+| `bin/notif-lock-icons` | Ícones dos apps com notificações pendentes no topo direito da tela de bloqueio |
 | `bin/wallpaper` | Troca o wallpaper e gera as cores (matugen) |
 | `config/matugen/` | Templates de cores de todos os apps |
 | `reference/` | Cópia das configs do Omarchy, só para consulta |
@@ -117,6 +118,13 @@ nas capturas). Botão direito/meio ou `Delete` fecha a notificação; `Shift+C` 
 
 Na waybar, 󰂚 vira 󰂛 em vermelho com o não perturbe ligado. Clique abre a central, botão direito
 liga/desliga o não perturbe e o do meio fecha todas.
+
+Na tela de bloqueio, um glifo Nerd Font no topo direito mostra de quais apps há notificações
+pendentes: um ícone por app, do mais antigo para o mais recente (o mais novo fica mais perto da
+borda). O ícone só some quando a notificação é fechada ou a central é limpa — esconder o popup ou
+esperar os 5s não basta. Quem mantém isso é o `bin/notif-lock-icons`, que escuta o D-Bus de
+notificações e grava só os glifos em `~/.cache/notif-lock-icons/glyphs`; conteúdo das notificações
+não é gravado.
 
 ## Workspaces por monitor
 

@@ -19,6 +19,8 @@ hl.on("hyprland.start", function()
   hl.exec_cmd("wl-paste --type text --watch cliphist store")
   hl.exec_cmd("wl-paste --type image --watch cliphist store")
   hl.exec_cmd("swaync")
+  -- Ícones dos apps com notificações pendentes na tela de bloqueio.
+  hl.exec_cmd("notif-lock-icons")
   hl.exec_cmd("swayosd-server")
   hl.exec_cmd("bateria-baixa 10")
 end)

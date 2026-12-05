@@ -1,0 +1,353 @@
+#!/usr/bin/env python3
+"""Glifos dos apps com notificações pendentes na tela de bloqueio.
+
+O SwayNC só expõe a contagem de notificações pelo D-Bus, não a lista de apps.
+Este processo escuta o tráfego de org.freedesktop.Notifications, mantém um
+glifo Nerd Font por app pendente e escreve o resultado em
+~/.cache/notif-lock-icons/glyphs. O Hyprlock lê esse arquivo em um label.
+
+Nada do conteúdo das notificações é gravado: só o nome do app e o glifo.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import signal
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+CACHE = Path(os.environ.get("XDG_CACHE_HOME") or (Path.home() / ".cache")) / "notif-lock-icons"
+GLYPHS_FILE = CACHE / "glyphs"
+
+# Glifos usados na tela de bloqueio. A tabela abaixo é app -> regex -> glifo.
+BELL = "\U000f009a"  # md-bell
+BELL_RING = "\U000f009e"  # md-bell_ring
+FIREFOX = "\U000f0239"  # md-firefox
+WEB = "\U000f059f"  # md-web
+TELEGRAM = "\uf2c6"  # fa-telegram
+DISCORD = "\U000f066f"  # md-discord
+SPOTIFY = "\U000f04c7"  # md-spotify
+CHAT = "\U000f0b79"  # md-chat
+EMAIL = "\U000f01ee"  # md-email
+CODE = "\U000f0174"  # md-code_tags
+FOLDER = "\U000f024b"  # md-folder
+CONSOLE = "\U000f018d"  # md-console
+DOWNLOAD = "\U000f01da"  # md-download
+MUSIC = "\U000f075a"  # md-music
+VIDEO = "\U000f0567"  # md-video
+GAMEPAD = "\U000f0296"  # md-gamepad
+PACKAGE = "\U000f03d3"  # md-package
+WIFI = "\U000f05a9"  # md-wifi
+COG = "\U000f0493"  # md-cog
+ROBOT = "\U000f06a9"  # md-robot
+WHATSAPP = "\U000f05a3"  # md-whatsapp
+SLACK = "\U000f04b1"  # md-slack
+STEAM = "\U000f04d3"  # md-steam
+DOCUMENT = "\U000f0219"  # md-file_document
+
+
+def _rx(pattern: str) -> re.Pattern[str]:
+    return re.compile(pattern, re.IGNORECASE)
+
+
+APP_GLYPHS: list[tuple[re.Pattern[str], str]] = [
+    (_rx(r"\btelegram\b"), TELEGRAM),
+    (_rx(r"\bdiscord\b"), DISCORD),
+    (_rx(r"\bspotify\b"), SPOTIFY),
+    (_rx(r"\b(whatsapp|zap)\b"), WHATSAPP),
+    (_rx(r"\bslack\b"), SLACK),
+    (_rx(r"\bsteam\b"), STEAM),
+    (_rx(r"\b(libre ?wolf|firefox|zen browser)\b"), FIREFOX),
+    (_rx(r"\b(chromium|chrome|brave|edge|opera|vivaldi|browser|navegador)\b"), WEB),
+    (_rx(r"\b(stremio|vlc|mpv|video|filme|movie)\b"), VIDEO),
+    (_rx(r"\b(music|musica|música|rhythmbox|amberol)\b"), MUSIC),
+    (_rx(r"\b(onlyoffice|libreoffice|writer|calc|impress|document|documento|pdf)\b"), DOCUMENT),
+    (_rx(r"\b(nautilus|files|arquivos|thunar|dolphin|folder|pasta)\b"), FOLDER),
+    (_rx(r"\b(vscode|nvim|neovim|zed|sublime|jetbrains|idea|code)\b"), CODE),
+    (_rx(r"\b(foot|kitty|terminal|console|alacritty|wezterm)\b"), CONSOLE),
+    (_rx(r"\b(mail|thunderbird|evolution|email|e-mail)\b"), EMAIL),
+    (_rx(r"\b(claude|chatgpt|openai|robot|ia)\b"), ROBOT),
+    (_rx(r"\b(chat|signal|element|matrix|mensagem|message)\b"), CHAT),
+    (_rx(r"\b(game|jogo|gamepad)\b"), GAMEPAD),
+    (_rx(r"\b(pacman|package|atualiza|update|yay|paru)\b"), PACKAGE),
+    (_rx(r"\b(wifi|wi-fi|network|rede|networkmanager)\b"), WIFI),
+    (_rx(r"\b(config|settings|ajustes|system|sistema)\b"), COG),
+    (_rx(r"\b(download|transfer|baixar)\b"), DOWNLOAD),
+    (_rx(r"\b(critical|urgent|error|erro|fail|falha)\b"), BELL_RING),
+]
+
+# Fallback por categoria da notificação, quando o nome do app não ajuda.
+CATEGORY_GLYPHS: list[tuple[str, str]] = [
+    ("email", EMAIL),
+    ("im", CHAT),
+    ("call", CHAT),
+    ("presence", CHAT),
+    ("transfer", DOWNLOAD),
+    ("media", MUSIC),
+    ("network", WIFI),
+    ("system", COG),
+    ("device", PACKAGE),
+]
+
+DEBUG = "--debug" in sys.argv[1:]
+STOP = False
+CHILD: subprocess.Popen[str] | None = None
+
+
+def debug(*args: object) -> None:
+    if DEBUG:
+        print("notif-lock-icons:", *args, file=sys.stderr, flush=True)
+
+
+def _hint(hints: object, *names: str) -> str:
+    if not isinstance(hints, dict):
+        return ""
+    for name in names:
+        if name not in hints:
+            continue
+        value = hints[name]
+        if isinstance(value, dict):
+            value = value.get("data")
+        return "" if value is None else str(value)
+    return ""
+
+
+def resolve_glyph(app_name: str, desktop_entry: str, app_icon: str, category: str) -> str:
+    haystack = " ".join(x for x in (app_name, desktop_entry, app_icon) if x).casefold()
+    for pattern, glyph in APP_GLYPHS:
+        if pattern.search(haystack):
+            return glyph
+
+    category = category.casefold()
+    for prefix, glyph in CATEGORY_GLYPHS:
+        if prefix in category:
+            return glyph
+    return BELL
+
+
+class State:
+    def __init__(self) -> None:
+        self.notifications: dict[int, dict[str, object]] = {}
+        self.apps: dict[str, dict[str, object]] = {}
+        self.pending: dict[tuple[str, int], dict[str, object]] = {}
+        self.order = 0
+        self.last_text: str | None = None
+
+    def _detach(self, notif_id: int, key: str) -> None:
+        app = self.apps.get(key)
+        if app is None:
+            return
+        ids = app["ids"]
+        assert isinstance(ids, set)
+        ids.discard(notif_id)
+        if not ids:
+            del self.apps[key]
+
+    def add(self, notif_id: int, info: dict[str, object]) -> None:
+        old = self.notifications.pop(notif_id, None)
+        if old is not None:
+            self._detach(notif_id, str(old["key"]))
+
+        key = str(info["key"])
+        app_name = str(info["app_name"])
+        glyph = str(info["glyph"])
+        self.order += 1
+
+        app = self.apps.get(key)
+        if app is None:
+            app = {"name": app_name, "glyph": glyph, "ids": set(), "last_seen": self.order}
+            self.apps[key] = app
+        ids = app["ids"]
+        assert isinstance(ids, set)
+        ids.add(notif_id)
+        app["name"] = app_name
+        app["glyph"] = glyph
+        app["last_seen"] = self.order
+
+        self.notifications[notif_id] = {
+            "key": key,
+            "app_name": app_name,
+            "glyph": glyph,
+        }
+        self.write()
+
+    def remove(self, notif_id: int) -> None:
+        info = self.notifications.pop(notif_id, None)
+        if info is None:
+            return
+        self._detach(notif_id, str(info["key"]))
+        self.write()
+
+    def clear(self) -> None:
+        self.notifications.clear()
+        self.apps.clear()
+        self.pending.clear()
+        self.write()
+
+    def text(self) -> str:
+        if not self.apps:
+            # Markup invisível: evita uma textura de tamanho zero no Hyprlock.
+            return '<span alpha="0">.</span>'
+        ordered = sorted(self.apps.values(), key=lambda app: int(app["last_seen"]))
+        return " ".join(str(app["glyph"]) for app in ordered)
+
+    def write(self, force: bool = False) -> None:
+        text = self.text()
+        if not force and text == self.last_text:
+            return
+        self.last_text = text
+        CACHE.mkdir(parents=True, exist_ok=True)
+        tmp = GLYPHS_FILE.with_name(GLYPHS_FILE.name + ".tmp")
+        tmp.write_text(text + "\n", encoding="utf-8")
+        os.replace(tmp, GLYPHS_FILE)
+
+
+def record_from_notify(data: list[object]) -> dict[str, object]:
+    app_name = str(data[0] or "").strip()
+    app_icon = str(data[2] or "").strip()
+    hints = data[6]
+    desktop_entry = _hint(hints, "desktop-entry", "desktop_entry").strip()
+    category = _hint(hints, "category").strip()
+    glyph = resolve_glyph(app_name, desktop_entry, app_icon, category)
+    key = (app_name or desktop_entry or app_icon or "unknown").casefold()
+    return {
+        "key": key,
+        "app_name": app_name or desktop_entry or app_icon or "app",
+        "glyph": glyph,
+        "replaces_id": int(data[1] or 0),
+    }
+
+
+def handle(message: dict[str, object], state: State) -> None:
+    kind = message.get("type")
+    payload = message.get("payload")
+    data = payload.get("data") if isinstance(payload, dict) else None
+    if not isinstance(data, list):
+        data = []
+
+    if (
+        kind == "method_call"
+        and message.get("interface") == "org.freedesktop.Notifications"
+        and message.get("member") == "Notify"
+        and len(data) >= 8
+    ):
+        sender = str(message.get("sender") or "")
+        cookie = int(message.get("cookie") or 0)
+        state.pending[(sender, cookie)] = record_from_notify(data)
+        debug("Notify", data[0], "replaces", data[1])
+        return
+
+    if kind in ("method_return", "error"):
+        key = (str(message.get("destination") or ""), int(message.get("reply_cookie") or 0))
+        info = state.pending.pop(key, None)
+        if info is None:
+            return
+        if kind == "error" or not data:
+            debug("Notify falhou")
+            return
+        try:
+            notif_id = int(data[0])
+        except (TypeError, ValueError):
+            return
+
+        replaces_id = int(info.pop("replaces_id", 0))
+        if replaces_id and replaces_id != notif_id:
+            state.remove(replaces_id)
+        state.add(notif_id, info)
+        debug("aberta", notif_id, info.get("app_name"))
+        return
+
+    if kind == "signal" and message.get("member") == "NotificationClosed" and data:
+        try:
+            notif_id = int(data[0])
+        except (TypeError, ValueError):
+            return
+        state.remove(notif_id)
+        debug("fechada", notif_id)
+        return
+
+    if (
+        kind == "signal"
+        and message.get("interface") == "org.freedesktop.DBus"
+        and message.get("member") == "NameOwnerChanged"
+        and len(data) >= 3
+        and data[0] == "org.freedesktop.Notifications"
+    ):
+        # SwayNC subiu/desceu: o estado anterior não vale mais.
+        state.clear()
+        debug("dono do serviço mudou; estado limpo")
+
+
+def monitor_once(state: State) -> None:
+    global CHILD
+    command = ["busctl", "--user", "monitor", "--json=short", "org.freedesktop.Notifications"]
+    proc = subprocess.Popen(
+        command,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL,
+        text=True,
+        bufsize=1,
+    )
+    CHILD = proc
+    try:
+        assert proc.stdout is not None
+        for line in proc.stdout:
+            if STOP:
+                break
+            line = line.strip()
+            if not line.startswith("{"):
+                continue
+            try:
+                message = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if isinstance(message, dict):
+                handle(message, state)
+    finally:
+        CHILD = None
+        proc.terminate()
+        try:
+            proc.wait(timeout=2)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+
+
+def _stop(_signum: int, _frame: object) -> None:
+    global STOP
+    STOP = True
+    if CHILD is not None:
+        try:
+            CHILD.terminate()
+        except OSError:
+            pass
+
+
+def main() -> int:
+    signal.signal(signal.SIGTERM, _stop)
+    signal.signal(signal.SIGINT, _stop)
+
+    CACHE.mkdir(parents=True, exist_ok=True)
+    state = State()
+    state.write(force=True)
+
+    while not STOP:
+        try:
+            monitor_once(state)
+        except FileNotFoundError:
+            print("notif-lock-icons: busctl não encontrado", file=sys.stderr)
+            time.sleep(5)
+        except Exception as exc:  # não deixa o daemon morrer por uma mensagem estranha
+            print(f"notif-lock-icons: {exc}", file=sys.stderr)
+            time.sleep(1)
+        if not STOP:
+            time.sleep(1)
+
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
