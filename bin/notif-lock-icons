@@ -11,6 +11,7 @@ Nada do conteúdo das notificações é gravado: só o nome do app e o glifo.
 
 from __future__ import annotations
 
+import fcntl
 import json
 import os
 import re
@@ -22,6 +23,7 @@ from pathlib import Path
 
 CACHE = Path(os.environ.get("XDG_CACHE_HOME") or (Path.home() / ".cache")) / "notif-lock-icons"
 GLYPHS_FILE = CACHE / "glyphs"
+LOCK_FILE = CACHE / "lock"
 
 # Glifos usados na tela de bloqueio. A tabela abaixo é app -> regex -> glifo.
 BELL = "\U000f009a"  # md-bell
@@ -96,6 +98,7 @@ CATEGORY_GLYPHS: list[tuple[str, str]] = [
 DEBUG = "--debug" in sys.argv[1:]
 STOP = False
 CHILD: subprocess.Popen[str] | None = None
+LOCK_HANDLE: object | None = None
 
 
 def debug(*args: object) -> None:
@@ -190,8 +193,9 @@ class State:
 
     def text(self) -> str:
         if not self.apps:
-            # Markup invisível: evita uma textura de tamanho zero no Hyprlock.
-            return '<span alpha="0">.</span>'
+            # Markup quase transparente: evita uma textura de tamanho zero no
+            # Hyprlock sem deixar nada visível. `alpha="0"` é inválido no Pango.
+            return '<span alpha="1">.</span>'
         ordered = sorted(self.apps.values(), key=lambda app: int(app["last_seen"]))
         return " ".join(str(app["glyph"]) for app in ordered)
 
@@ -326,11 +330,28 @@ def _stop(_signum: int, _frame: object) -> None:
             pass
 
 
+def acquire_lock() -> bool:
+    """Impede duas instâncias escrevendo no mesmo arquivo de glifos."""
+    global LOCK_HANDLE
+    CACHE.mkdir(parents=True, exist_ok=True)
+    handle = open(LOCK_FILE, "w")
+    try:
+        fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        handle.close()
+        return False
+    LOCK_HANDLE = handle
+    return True
+
+
 def main() -> int:
     signal.signal(signal.SIGTERM, _stop)
     signal.signal(signal.SIGINT, _stop)
 
-    CACHE.mkdir(parents=True, exist_ok=True)
+    if not acquire_lock():
+        print("notif-lock-icons: já está rodando", file=sys.stderr)
+        return 0
+
     state = State()
     state.write(force=True)
 
