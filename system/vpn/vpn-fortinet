@@ -24,7 +24,9 @@ case "${1:-}" in
     if [ -n "${SUDO_USER:-}" ] && id -u "$SUDO_USER" >/dev/null 2>&1; then chown "$SUDO_USER" "$dir/log"; fi
 
     # Sem terminal, o openfortivpn lê a senha da entrada padrão (o printf é builtin: não aparece no ps).
-    printf '%s\n' "$senha" | setsid -f openfortivpn -c "$config" >>"$dir/log" 2>&1
+    # --persistent: se o túnel cair sozinho, tenta reconectar a cada 10 s. O SIGINT do
+    # "desconectar" encerra o loop, então uma desconexão manual não reconecta.
+    printf '%s\n' "$senha" | setsid -f openfortivpn -c "$config" --persistent=10 >>"$dir/log" 2>&1
     ;;
   desconectar)
     # SIGINT: o openfortivpn desfaz rotas e DNS antes de sair.
