@@ -24,6 +24,7 @@
   "control-center-width": 380,
   "control-center-height": 620,
   "notification-window-width": 360,
+  "notification-window-height": 240,
   "keyboard-shortcuts": true,
   "notification-grouping": true,
   "image-visibility": "when-available",
