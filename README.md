@@ -77,6 +77,19 @@ editar no Gradia (cortar, setas, texto, desfoque, fundo).
 | `bin/notif-lock-icons` | Ícones dos apps com notificações pendentes no topo direito da tela de bloqueio |
 | `bin/wallpaper` | Troca o wallpaper e gera as cores (matugen) |
 | `config/matugen/` | Templates de cores de todos os apps |
+| `bin/atalhos` | Lista os atalhos do Hyprland que têm descrição, no rofi (SUPER+K) |
+| `bin/captura` | Capturas de tela (área, tela, janela, pasta) com cópia e notificação |
+| `bin/rofi` | Wrapper que contorna falhas do rofi no Hyprland (abre em janela normal, limpa `rofi.pid` velho) |
+| `bin/ssh-term` | SSH com `TERM=xterm-256color` quando o terminal local (foot, kitty...) não é conhecido pelo servidor |
+| `bin/suspender-na-bateria` | Usado pelo hypridle: suspende só na bateria, nunca na tomada |
+| `bin/vpn`, `system/vpn/` | VPN Fortinet na waybar (veja a seção abaixo) |
+| `bin/bluetooth-status` | Módulo `custom/bluetooth` da waybar (ícone, fone e bateria) |
+| `shell/` | Extras do fish e prompt starship (veja a seção Shell) |
+| `extras/userChrome.css` | Visual do LibreWolf (veja a seção abaixo) |
+| `config/{foot,fastfetch,nvim,starship,cava,swayosd,gtk-3.0,gtk-4.0}` | Terminal, fastfetch, Neovim (LazyVim), prompt, visualizador de áudio, OSD e GTK |
+| `config/waybar/scripts/` | Gatinho animado da waybar (fontes Waycat/Skulltype e scripts) |
+| `config/mango/` | Configuração do compositor mango, mantida no repo |
+| `packages.txt` | Pacotes oficiais instalados pelo `install.sh` |
 | `reference/` | Cópia das configs do Omarchy, só para consulta |
 | `config/hypr/local.lua` | (opcional, fora do git) ajustes só desta máquina |
 
@@ -175,6 +188,41 @@ ele fica com o bloco 1-10; `monitor-principal hdmi` passa esse bloco para o Dell
 | SUPER+ESC | Menu de energia |
 | SUPER+CTRL+SPACE ou SUPER+CTRL+W | Trocar wallpaper e cores |
 | ALT+[ / ALT+] | Volume |
+
+## Shell (fish + starship)
+
+O `install.sh` liga `shell/fish.fish` e `shell/starship.fish` em `~/.config/fish/conf.d/`, sem mexer no
+seu `config.fish`.
+
+- `ls`, `ll`, `la`, `lt`: `eza` com ícones, pastas primeiro e status do git
+- `cat`: `bat` sem paginação, com as cores do terminal (acompanham o wallpaper)
+- `v` = `nvim` (também `EDITOR`), `g` = `git`
+- `cd` aprende os diretórios que você usa (zoxide); `cdi` abre a busca
+- fzf: CTRL+R histórico, CTRL+T arquivos, ALT+C entrar numa pasta
+- Prompt: starship, com a config em `config/starship/starship.toml`
+
+## VPN Fortinet
+
+O módulo `custom/vpn` da waybar mostra o estado da VPN (verde conectada, cinza desconectada). Clique
+conecta ou desconecta (pede a senha no rofi) e clique direito mostra o log do `openfortivpn`.
+
+- O perfil (gateway, usuário, certificado) fica em `/etc/openfortivpn/config`, **sem a senha**.
+- `system/vpn/vpn-fortinet` é um ajudante root, instalado pelo `install.sh` em
+  `/usr/local/lib/dotfiles/vpn-fortinet`. A senha entra pela entrada padrão, nunca por argumento
+  nem arquivo.
+- `system/vpn/sudoers` libera sem senha só `vpn-fortinet conectar` e `vpn-fortinet desconectar`
+  (`/etc/sudoers.d/dotfiles-vpn`, validado com `visudo -c` antes de instalar).
+
+## LibreWolf
+
+`extras/userChrome.css` deixa a interface do LibreWolf com JetBrains Mono e cantos retos. O
+`install.sh` **não** instala esse arquivo: copie para `chrome/userChrome.css` dentro do seu perfil
+(veja `about:support`) e ative `toolkit.legacyUserProfileCustomizations.stylesheets` em `about:config`.
+
+## Referência
+
+`reference/omarchy/` guarda uma cópia das configs Lua do Omarchy e `reference/my-hypr/` as da
+instalação anterior. Servem só para consulta ao portar atalhos e regras; nada daqui é carregado.
 
 **Ficaram de fora**, porque dependem do shell e dos menus do Omarchy: menu do Omarchy, temas,
 painéis numerados da barra (SUPER+CTRL+1..9), Bitwarden do omarchy-shell, ditado,
