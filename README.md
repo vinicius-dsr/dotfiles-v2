@@ -18,8 +18,9 @@ do Omarchy**, sem depender do Omarchy.
    ~/dotfiles/install.sh
    sudo reboot
    ```
-   A tela de login `hyprlogin` vem do AUR: o `install.sh` usa `yay` ou `paru`. Sem nenhum dos dois,
-   ele mantém o ReGreet (a tela de login antiga) para não deixar você sem login.
+   O `hyprlogin` (tela de login) é compilado do PKGBUILD local (`system/hyprlogin/`) com um patch
+   de compatibilidade para o `hyprgraphics` atual. Se a compilação falhar, o install mantém o
+   ReGreet (reserva) para não deixar você sem login.
 3. Depois do reboot aparece a tela de login (greetd + hyprlogin, fork do Hyprlock). O usuário já
    vem preenchido; digite a senha e a sessão **Hyprland** inicia.
 4. Com o HDMI conectado: `monitor-principal hdmi` (ou `notebook`).
@@ -67,7 +68,7 @@ editar no Gradia (cortar, setas, texto, desfoque, fundo).
 | `config/hypr/input.lua` | Teclado `br`, repetição, touchpad |
 | `config/hypr/looknfeel.lua` | Gaps, blur, animações e regras de janela do rice |
 | `config/hypr/hyprlock.conf` / `hypridle.conf` | Tela de bloqueio; bloqueia aos 5 min, suspende aos 15 |
-| `system/hyprlogin/` | Tela de login (hyprlogin, fork do Hyprlock): config do greeter e do greetd |
+| `system/hyprlogin/` | Tela de login (hyprlogin): config do greeter/greetd + PKGBUILD/patch (compat. hyprgraphics 0.8) |
 | `system/greetd/` | ReGreet de reserva, caso o hyprlogin não esteja instalado |
 | `bin/monitor-principal` | `monitor-principal hdmi\|notebook`: decide quem fica com os workspaces 1-10 |
 | `bin/menu-sistema` | Menu de energia (SUPER+ESC) |

@@ -89,17 +89,23 @@ sudo install -d -o "$USER" -m755 /var/lib/greeter-tema
 sudo install -d -m755 /etc/greetd
 sudo install -m644 "$DOTFILES"/system/greetd/{regreet.toml,regreet.css} /etc/greetd/
 
-# hyprlogin não está nos repositórios oficiais: instala do AUR, se houver um ajudante.
-if ! command -v hyprlogin >/dev/null; then
-  if command -v yay >/dev/null; then
-    info "Instalando o hyprlogin (AUR) com yay"
-    yay -S --needed --noconfirm hyprlogin || warn "Não consegui instalar o hyprlogin"
-  elif command -v paru >/dev/null; then
-    info "Instalando o hyprlogin (AUR) com paru"
-    paru -S --needed --noconfirm hyprlogin || warn "Não consegui instalar o hyprlogin"
-  else
-    warn "hyprlogin (AUR) não instalado: instale yay ou paru e rode de novo"
+# hyprlogin não está nos repositórios oficiais: compila do PKGBUILD local (patch
+# de compatibilidade com hyprgraphics 0.8.0; o binário do AUR quebra após update).
+hlpkg="$(. "$DOTFILES/system/hyprlogin/PKGBUILD" && echo "$pkgname $pkgver-$pkgrel")"
+if [ "$(pacman -Q hyprlogin 2>/dev/null)" != "$hlpkg" ] || ldd /usr/bin/hyprlogin 2>/dev/null | grep -q "not found"; then
+  if ldd /usr/bin/hyprlogin 2>/dev/null | grep -q "not found"; then
+    warn "hyprlogin quebrado por atualização de biblioteca; recompilando"
   fi
+  info "Compilando o hyprlogin (patch hyprgraphics 0.8.0)"
+  tmp="$(mktemp -d)"
+  cp "$DOTFILES"/system/hyprlogin/{PKGBUILD,hyprlogin-hyprgraphics-0.8.patch} "$tmp/"
+  if (cd "$tmp" && PKGDEST="$tmp" makepkg -s --noconfirm) &&
+     sudo pacman -U --noconfirm "$tmp"/hyprlogin-*.pkg.tar.*; then
+    :
+  else
+    warn "Não consegui compilar o hyprlogin; mantendo a versão atual (se houver)"
+  fi
+  rm -rf "$tmp"
 fi
 
 if command -v hyprlogin >/dev/null; then

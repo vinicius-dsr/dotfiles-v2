@@ -1,0 +1,42 @@
+# hyprlogin (AUR) com patch de compatibilidade hyprgraphics 0.8.0.
+# O upstream 0.4.0 usa `using namespace Hyprgraphics` e conflita com
+# Hyprgraphics::CImage no hyprgraphics >= 0.8. Instalado pelo install.sh.
+pkgname=hyprlogin
+pkgver=0.4.0
+pkgrel=2
+pkgdesc='GPU-accelerated greetd greeter for Hyprland, forked from hyprlock (patch hyprgraphics 0.8)'
+arch=('x86_64')
+url='https://github.com/AuthenticSm1les/hyprlogin'
+license=('BSD-3-Clause')
+depends=(
+  'cairo' 'glibc' 'greetd' 'hyprgraphics' 'hyprlang' 'hyprutils'
+  'libegl' 'libgcc' 'libgles' 'libstdc++' 'libxkbcommon' 'wayland'
+)
+makedepends=('cmake' 'hyprwayland-scanner' 'libdrm' 'pango' 'pkgconf' 'wayland-protocols')
+optdepends=('hyprland: greeter compositor session')
+backup=('etc/hyprlogin/hyprlogin.conf')
+options=(!debug)
+source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz"
+        'hyprlogin-hyprgraphics-0.8.patch')
+sha256sums=('e05e6238c674a75f08ead7867f0c47d397cffe66a82f91d3cfcb77558df14a1e'
+            '9636e59e8638d88d693f89219e1a8aed1a27d86436995593773340c61dddcf2c')
+
+prepare() {
+  patch -d "$pkgname-$pkgver" -p1 < "$srcdir/hyprlogin-hyprgraphics-0.8.patch"
+}
+
+build() {
+  cmake -S "$pkgname-$pkgver" -B build \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DHYPRLOGIN_COMMIT="v$pkgver" \
+    -DHYPRLOGIN_VERSION_COMMIT="v$pkgver"
+  cmake --build build --target hyprlogin
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+
+  install -Dm644 "$pkgname-$pkgver/LICENSE" -t "$pkgdir/usr/share/licenses/$pkgname"
+  install -Dm644 "$pkgname-$pkgver/assets/example.conf" "$pkgdir/etc/hyprlogin/hyprlogin.conf"
+}
