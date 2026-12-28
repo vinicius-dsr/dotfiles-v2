@@ -1,0 +1,113 @@
+#!/bin/bash
+# Cursor Bibata Aurora 1.2 (animado) no Hyprland/GTK.
+# O repositório original distribui .ani/.cur do Windows; aqui ele é convertido para Xcursor
+# (win2xcurtheme), preservando hotspot e delay dos frames, e instalado em /usr/share/icons.
+#
+#   cursor                -> segue o modo salvo pelo wallpaper (dark/light)
+#   cursor dark|light     -> força uma variante
+#   cursor --status       -> mostra a variante e o tamanho configurados
+# O tamanho (px) vem do gsettings cursor-size, definido por `install.sh --cursor [N]`.
+set -euo pipefail
+
+repo=https://github.com/aceburn24/Bibata-Aurora-v1.2.git
+cache="${XDG_CACHE_HOME:-$HOME/.cache}/dotfiles"
+state="${XDG_STATE_HOME:-$HOME/.local/state}/wallpaper"
+config="${XDG_CONFIG_HOME:-$HOME/.config}"
+venv="$HOME/.local/lib/dotfiles/win2xcur-venv"
+
+modo="${1:-auto}"
+tamanho="$(gsettings get org.gnome.desktop.interface cursor-size 2>/dev/null | tr -dc '0-9' || true)"
+[ -n "$tamanho" ] || tamanho=24
+if [ "$modo" = "--status" ]; then
+  printf '%s (%s px)\n' "$(gsettings get org.gnome.desktop.interface cursor-theme 2>/dev/null || true)" "$tamanho"
+  exit 0
+fi
+if [ "$modo" = auto ]; then
+  modo="$(cat "$state/mode" 2>/dev/null || printf 'dark')"
+fi
+case "$modo" in
+  dark)  variante=Bibata-Aurora-1.2-Dark-Normal ;;
+  light) variante=Bibata-Aurora-1.2-Light-Normal ;;
+  *) echo "Uso: cursor [auto|dark|light]" >&2; exit 1 ;;
+esac
+
+conversor="$(command -v win2xcurtheme 2>/dev/null || true)"
+if [ -z "$conversor" ] && [ -x "$venv/bin/win2xcurtheme" ]; then
+  conversor="$venv/bin/win2xcurtheme"
+fi
+
+# /usr/share/icons quando houver sudo sem senha (install.sh) ou o tema já estiver lá.
+alvo=/usr/share/icons
+root=0
+if [ -w "$alvo" ] || sudo -n true 2>/dev/null || [ -f "$alvo/$variante/cursors/default" ]; then root=1; fi
+if [ "$root" -eq 0 ]; then
+  alvo="$HOME/.local/share/icons"
+  printf '!! Sem sudo: instalando o cursor em %s (rode install.sh para /usr/share/icons)\n' "$alvo" >&2
+fi
+
+if [ ! -f "$alvo/$variante/cursors/default" ]; then
+  [ -n "$conversor" ] || {
+    echo "win2xcurtheme não encontrado: rode o install.sh para instalar o conversor." >&2
+    exit 1
+  }
+  mkdir -p "$cache"
+  if [ ! -d "$cache/Bibata-Aurora-v1.2/.git" ]; then
+    git clone --quiet --depth 1 "$repo" "$cache/Bibata-Aurora-v1.2"
+  fi
+  tmp="$(mktemp -d)"
+  trap 'rm -rf "$tmp"' EXIT
+  mkdir -p "$tmp/cursors"
+  "$conversor" "$cache/Bibata-Aurora-v1.2/cursors/animated/$variante/install.inf" -o "$tmp/cursors"
+  cat > "$tmp/index.theme" <<EOF
+[Icon Theme]
+Name=Bibata Aurora 1.2 ($modo, animado)
+Comment=Bibata Aurora 1.2 convertido de .ani/.cur (Windows) para Xcursor
+EOF
+
+  if [ "$root" -eq 1 ]; then
+    sudo install -d -m755 "$alvo/$variante"
+    sudo cp -a "$tmp/." "$alvo/$variante/"
+    sudo chmod -R a+rX "$alvo/$variante"
+  else
+    mkdir -p "$alvo/$variante"
+    cp -a "$tmp/." "$alvo/$variante/"
+  fi
+fi
+
+# O tema "default" herda a variante ativa: cobre X11, greeter e apps que não usam gsettings.
+# Grava sempre no ~/.icons/default (prevalece sobre /usr/share/icons/default) e, com sudo,
+# também no /usr/share/icons/default.
+indice="[Icon Theme]
+Name=Default
+Inherits=$variante
+"
+mkdir -p "$HOME/.icons/default"
+printf '%s' "$indice" > "$HOME/.icons/default/index.theme"
+if [ "$root" -eq 1 ]; then
+  printf '%s' "$indice" | sudo tee /usr/share/icons/default/index.theme >/dev/null 2>&1 || true
+fi
+
+# GTK 3/4 (settings.ini é symlink para o repo: edita o arquivo real para não quebrar o link).
+for ini in "$config/gtk-3.0/settings.ini" "$config/gtk-4.0/settings.ini"; do
+  if [ -f "$ini" ]; then
+    real="$(readlink -f "$ini")"
+    if grep -q '^gtk-cursor-theme-name=' "$real"; then
+      sed -i "s/^gtk-cursor-theme-name=.*/gtk-cursor-theme-name=$variante/" "$real"
+    else
+      sed -i "/^\[Settings\]/a gtk-cursor-theme-name=$variante" "$real"
+    fi
+    if grep -q '^gtk-cursor-theme-size=' "$real"; then
+      sed -i "s/^gtk-cursor-theme-size=.*/gtk-cursor-theme-size=$tamanho/" "$real"
+    else
+      sed -i "/^\[Settings\]/a gtk-cursor-theme-size=$tamanho" "$real"
+    fi
+  fi
+done
+gsettings set org.gnome.desktop.interface cursor-theme "$variante" 2>/dev/null || true
+gsettings set org.gnome.desktop.interface cursor-size "$tamanho" 2>/dev/null || true
+# Aplica no Hyprland na hora (sem precisar logoff) ao trocar tema ou tamanho.
+if [ -n "${WAYLAND_DISPLAY:-}" ] && command -v hyprctl >/dev/null 2>&1; then
+  hyprctl setcursor "$variante" "$tamanho" >/dev/null 2>&1 || true
+fi
+
+echo "Cursor: $variante ($tamanho px, $alvo)"

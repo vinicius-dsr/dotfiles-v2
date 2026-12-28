@@ -1,0 +1,34 @@
+# swaync com corpo "sanfonado": notificação longa aparece com 2 linhas; o 1º clique
+# expande e o 2º abre. Curta abre no 1º clique. Instalado pelo install.sh.
+# Para atualizar: troque pkgver e sha256sums (veja o PKGBUILD oficial do swaync).
+pkgname=swaync-sanfona
+_pkgname=SwayNotificationCenter
+pkgver=0.12.7
+pkgrel=1
+pkgdesc="SwayNotificationCenter com corpo de notificação expansível no clique"
+url="https://github.com/ErikReider/SwayNotificationCenter"
+arch=('x86_64')
+license=('GPL-3.0-only')
+options=('!debug')
+provides=("swaync=$pkgver" 'notification-daemon')
+conflicts=('swaync')
+depends=('gtk4' 'gtk4-layer-shell' 'libadwaita' 'glib2' 'libgee' 'json-glib' 'libpulse' 'cairo' 'gdk-pixbuf2' 'glibc' 'graphene' 'pango' 'wayland')
+makedepends=('vala' 'meson' 'git' 'scdoc' 'sassc' 'gobject-introspection' 'blueprint-compiler')
+optdepends=('gvfs: Get album art in MPRIS widget')
+source=("${_pkgname}-${pkgver}.tar.gz::${url}/archive/v${pkgver}.tar.gz"
+        'sanfona.patch')
+sha256sums=('eb9bf1a6731815431faa4a1745242a6fb86db880bbae74c32daf58a787e22009'
+            'a2cd277a1778a36715e533251cc8e2968698a4bd88041a9ae7691e09274476c7')
+
+prepare() {
+	patch -d "${_pkgname}-${pkgver}" -p1 < sanfona.patch
+}
+
+build() {
+	arch-meson "${_pkgname}-${pkgver}" build -Dscripting=true
+	ninja -C build
+}
+
+package() {
+	DESTDIR="${pkgdir}" ninja -C build install
+}

@@ -1,5 +1,5 @@
-hl.env("XCURSOR_SIZE", "24")
-hl.env("HYPRCURSOR_SIZE", "24")
+hl.env("XCURSOR_SIZE", "32")
+hl.env("HYPRCURSOR_SIZE", "32")
 
 -- Apps em Wayland.
 hl.env("GDK_BACKEND", "wayland,x11,*")

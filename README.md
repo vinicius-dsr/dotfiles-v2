@@ -31,6 +31,34 @@ O `install.sh` instala os pacotes de `packages.txt`, faz backup das configs exis
 ReGreet de reserva). Pode rodar de novo quando quiser. Como são symlinks, editar `~/.config/...` já
 edita o repo: é só `git commit`.
 
+### Instalações separadas (flags)
+
+Rode `~/dotfiles/install.sh` sem flags (ou `--all`) para a instalação completa. Para aplicar só uma
+parte — por exemplo, instalar o cursor sem rodar `pacman -Syu` nem recompilar o login — use flags:
+
+```sh
+~/dotfiles/install.sh --cursor                 # só o cursor (tamanho padrão: 24 px)
+~/dotfiles/install.sh --cursor 32              # cursor em 32 px (também aceita --cursor=32)
+~/dotfiles/install.sh --notificacoes --cursor  # combinar etapas
+~/dotfiles/install.sh --help                   # lista completa
+```
+
+| Flag | O que instala |
+|---|---|
+| `--pacotes` | pacotes de `packages.txt` (`pacman -Syu`) |
+| `--notificacoes` (`--swaync`) | `swaync-sanfona`: notificações longas expansíveis |
+| `--links` | symlinks de `config/*`, `bin/*` e extras do fish |
+| `--fontes` | fontes do gatinho/caveira da waybar |
+| `--icones` | ícones Colloid (todas as cores) |
+| `--cursor [N]` | `win2xcur` + cursor Bibata Aurora 1.2 animado (dark/light) em `N` px (padrão 24; ex.: `32`, `48`) |
+| `--login` (`--greeter`) | greetd + hyprlogin (compilado do PKGBUILD local) |
+| `--vpn` | ajudante root e regra de sudo da VPN |
+| `--wallpaper` (`--cores`) | cores matugen do wallpaper atual e tema ativo |
+| `--apps` | apps padrão (mimeapps) |
+| `--servicos` | NetworkManager/iwd, bluetooth, energia, swayosd |
+
+Várias flags podem ser combinadas e sempre executam na ordem padrão, para não quebrar dependências.
+
 ### Tela de login
 
 greetd + [hyprlogin](https://github.com/AuthenticSm1les/hyprlogin) no tty1. O hyprlogin é um fork do
@@ -40,8 +68,11 @@ vão para `/etc/hyprlogin/` e o `greetd-config.toml` para `/etc/greetd/config.to
 a sessão Hyprland do greeter reaproveita `monitors.lua` e `input.lua`. Depois de mudar esses dois
 arquivos, rode o `install.sh` de novo para regenerar `/etc/hyprlogin/hyprland-greeter.lua`.
 
-O pacote vem do AUR: o `install.sh` instala com `yay` ou `paru`. Sem nenhum dos dois, ele avisa e
-mantém o ReGreet, que continua instalado como reserva (`system/greetd/`, `greetd-regreet` + `cage`).
+O pacote não está nos repositórios oficiais do Arch. O `install.sh` compila o `hyprlogin` pelo
+`system/hyprlogin/PKGBUILD` local, aplicando `hyprlogin-hyprgraphics-0.8.patch` (o upstream 0.4.0
+não compila contra `hyprgraphics >= 0.8`; isso também evita o binário quebrar após update de libs).
+Se a compilação falhar, ele mantém o ReGreet, que continua instalado como reserva (`system/greetd/`,
+`greetd-regreet` + `cage`).
 
 O fundo e as cores acompanham o wallpaper: o script `wallpaper` gera `hyprlogin-colors.conf` e copia
 a imagem + as cores para `/var/lib/greeter-tema/`, que o usuário `greeter` consegue ler.
@@ -75,8 +106,10 @@ editar no Gradia (cortar, setas, texto, desfoque, fundo).
 | `bin/tui` | Abre/fecha Wi-Fi, Bluetooth, áudio e btop em janela flutuante |
 | `bin/perfil-energia`, `bin/bateria-baixa` | Perfil de energia e aviso de bateria |
 | `config/swaync/` | Notificações: popup com botão de fechar, ações e central de histórico |
+| `system/swaync/` | Patch do swaync: mensagem longa expande no 1º clique e abre no 2º |
 | `bin/notif-lock-icons` | Ícones dos apps com notificações pendentes no topo direito da tela de bloqueio |
 | `bin/wallpaper` | Troca o wallpaper e gera as cores (matugen) |
+| `bin/cursor`, `system/win2xcur/` | Cursor Bibata Aurora 1.2 animado (convertido de Windows para Xcursor; segue dark/light) |
 | `config/matugen/` | Templates de cores de todos os apps |
 | `bin/atalhos` | Lista os atalhos do Hyprland que têm descrição, no rofi (SUPER+K) |
 | `bin/captura` | Capturas de tela (área, tela, janela, pasta) com cópia e notificação |
@@ -100,7 +133,7 @@ As cores **vêm do wallpaper**. O script `wallpaper` (ou **SUPER+CTRL+SPACE** / 
 abre a lista de `~/.config/wallpaper/` no rofi (com miniaturas), troca o fundo e gera uma paleta Material You com o
 [matugen](https://github.com/InioX/matugen). A paleta é aplicada na hora em:
 
-foot + starship · waybar · rofi · notificações (swaync) · bordas e abas (SUPER+G) do Hyprland · hyprlock e tela de login (cores e fundo) · cava · apps GTK (adw-gtk3)
+foot + starship · waybar · rofi · notificações (swaync) · bordas e abas (SUPER+G) do Hyprland · hyprlock e tela de login (cores e fundo) · cava · apps GTK (adw-gtk3) · cursor (Bibata Aurora 1.2 dark/light)
 
 ```sh
 wallpaper                      # escolher pelo rofi
@@ -116,6 +149,28 @@ wallpaper --light foto.jpg     # tema claro
 - O wallpaper atual fica gravado em `~/.local/state/wallpaper/current` e volta no próximo login.
 - O Neovim continua com o `tokyonight`.
 
+## Cursor (Bibata Aurora 1.2)
+
+O cursor é o [Bibata Aurora 1.2](https://github.com/aceburn24/Bibata-Aurora-v1.2) **animado**,
+variante `Dark-Normal` / `Light-Normal` conforme o modo do wallpaper. O projeto original distribui
+`*.ani`/`*.cur` do Windows, então o `install.sh --cursor` compila o `win2xcur`
+(`system/win2xcur/PKGBUILD`) e o `bin/cursor` converte os arquivos para **Xcursor** (mantendo
+hotspot e delay dos frames) em `/usr/share/icons/` — nenhum binário grande é guardado neste repo.
+
+```sh
+~/dotfiles/install.sh --cursor       # instala o conversor e as variantes em /usr/share/icons (24 px)
+~/dotfiles/install.sh --cursor 32    # idem, mas com cursor de 32 px (ou 48, 64...)
+cursor            # segue o modo salvo pelo wallpaper
+cursor dark       # força a variante escura
+cursor light      # força a variante clara
+cursor --status   # mostra o tema e o tamanho ativos
+```
+
+O tamanho é gravado em `config/hypr/envs.lua` (`XCURSOR_SIZE`/`HYPRCURSOR_SIZE`) e nos `settings.ini`
+do GTK, e aplicado na hora no Hyprland (`hyprctl setcursor`), sem precisar logoff. O `wallpaper` chama
+`cursor "$mode"` automaticamente ao trocar o tema. O `default` também herda a
+variante ativa (`/usr/share/icons/default/index.theme`), cobrindo a tela de login e apps X11.
+
 ## Wi-Fi, Bluetooth, áudio e bateria
 
 Funcionam como os painéis do Omarchy: clique no ícone da waybar ou use o atalho. A janela abre
@@ -124,7 +179,7 @@ flutuante no centro, e o mesmo atalho fecha.
 | Item | Waybar | Clique | Atalho | App |
 |---|---|---|---|---|
 | Wi-Fi | ícone + % do sinal (rede no tooltip) | abre | SUPER+CTRL+N | `impala` |
-| VPN | 󰦝 verde conectada, cinza desconectada | conecta/desconecta (pede a senha no rofi); direito: log | — | `openfortivpn` |
+| VPN | 󰦝 verde conectada, cinza desconectada | abre seletor Fortinet/WARP (rofi); direito: log/status da VPN ativa | — | `openfortivpn`, `warp-cli` |
 | Bluetooth | ícone + nº conectados | abre | SUPER+CTRL+B | `bluetui` |
 | Áudio | volume (rolar ajusta) | abre / botão direito = mudo | SUPER+CTRL+A | `wiremix` |
 | Brilho | % (rolar ajusta) | — | teclas de brilho | `brightnessctl` |
@@ -139,6 +194,13 @@ Ficam no canto superior direito, com as cores do wallpaper, e somem após 5s. As
 até serem fechadas. Cada notificação tem um **X** visível no canto; clique esquerdo executa a ação
 padrão (ex.: abrir a conversa) e as ações extras aparecem como botões (ex.: "Editar" e "Abrir pasta"
 nas capturas). Botão direito/meio ou `Delete` fecha a notificação; `Shift+C` fecha todas.
+
+Mensagem longa aparece com 2 linhas: o **1º clique expande** e o **2º abre**. Se ela já cabe, o 1º
+clique abre. O swaync não faz isso sozinho, então o `install.sh` compila o `swaync-sanfona`
+(`system/swaync/`: PKGBUILD + patch), que substitui o pacote oficial. Ele não é atualizado pelo
+`pacman`: para subir de versão, ajuste `pkgver` e `sha256sums` no PKGBUILD, confira se o patch ainda
+aplica e rode o `install.sh`. Para voltar ao original: `sudo pacman -S swaync` (aceite remover o
+`swaync-sanfona`); o `install.sh` o compila de novo se for rodado depois.
 
 | Atalho | Ação |
 |---|---|
@@ -202,17 +264,20 @@ seu `config.fish`.
 - fzf: CTRL+R histórico, CTRL+T arquivos, ALT+C entrar numa pasta
 - Prompt: starship, com a config em `config/starship/starship.toml`
 
-## VPN Fortinet
+## VPN (Fortinet + WARP)
 
-O módulo `custom/vpn` da waybar mostra o estado da VPN (verde conectada, cinza desconectada). Clique
-conecta ou desconecta (pede a senha no rofi) e clique direito mostra o log do `openfortivpn`.
+O módulo `custom/vpn` da waybar mostra o estado da VPN ativa (verde conectada, cinza desconectada).
+Clique abre um seletor no rofi para escolher **Fortinet VPN** ou **Cloudflare WARP**; selecionar a
+ativa desconecta, selecionar a outra troca (as duas não ficam ligadas ao mesmo tempo). Clique
+direito mostra o log/status da VPN ativa.
 
-- O perfil (gateway, usuário, certificado) fica em `/etc/openfortivpn/config`, **sem a senha**.
-- `system/vpn/vpn-fortinet` é um ajudante root, instalado pelo `install.sh` em
-  `/usr/local/lib/dotfiles/vpn-fortinet`. A senha entra pela entrada padrão, nunca por argumento
-  nem arquivo.
-- `system/vpn/sudoers` libera sem senha só `vpn-fortinet conectar` e `vpn-fortinet desconectar`
-  (`/etc/sudoers.d/dotfiles-vpn`, validado com `visudo -c` antes de instalar).
+- **Fortinet** (`openfortivpn`): pede a senha no rofi. O perfil fica em `/etc/openfortivpn/config`,
+  **sem a senha**. `system/vpn/vpn-fortinet` é um ajudante root instalado pelo `install.sh` em
+  `/usr/local/lib/dotfiles/vpn-fortinet` (senha pela entrada padrão, nunca por argumento/arquivo) e
+  `system/vpn/sudoers` libera sem senha só `vpn-fortinet conectar|desconectar`
+  (`/etc/sudoers.d/dotfiles-vpn`, validado com `visudo -c`).
+- **WARP** (`warp-cli`, cloudflare-warp-bin): conecta/desconecta no usuário, sem sudo. Precisa do
+  serviço `warp-svc` ativo e do registro já feito (`warp-cli registration ...`).
 
 ## LibreWolf
 

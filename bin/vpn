@@ -1,68 +1,231 @@
 #!/bin/bash
-# VPN Fortinet (openfortivpn) na waybar (custom/vpn).
-#   vpn status     JSON para a waybar
-#   vpn alternar   desconecta, ou pede a senha no rofi e conecta (clique)
-#   vpn log        mostra a saída do openfortivpn num terminal (clique direito)
+# VPN na waybar (custom/vpn): seletor Fortinet (openfortivpn) + Cloudflare WARP.
+#   vpn status      JSON para a waybar
+#   vpn menu        seletor no rofi (clique)
+#   vpn conectar forti|warp
+#   vpn desconectar forti|warp
+#   vpn alternar    compat: abre o menu
+#   vpn log         log/status da VPN ativa (clique direito)
 set -euo pipefail
+
 ajudante=/usr/local/lib/dotfiles/vpn-fortinet
 log=/run/vpn-fortinet/log
 sinal=14   # mesmo "signal" do custom/vpn na waybar
 
 json() { jq -cn --arg text "$1" --arg class "$2" --arg tooltip "$3" '{text:$text, class:$class, tooltip:$tooltip}'; }
 atualizar() { pkill -RTMIN+$sinal -x waybar || true; }
-rodando() { pgrep -x openfortivpn >/dev/null; }
-# "ppp0 10.1.2.3" da interface ppp com IPv4, ou nada.
-tunel() { ip -j -4 addr show 2>/dev/null | jq -r '[.[] | select(.ifname | startswith("ppp")) | select(.addr_info | length > 0)][0] // empty | "\(.ifname) \(.addr_info[0].local)"'; }
 avisar() { notify-send -a VPN -i network-vpn "$@" 2>/dev/null || true; }
-ultimo_erro() { grep -h 'ERROR:' "$log" 2>/dev/null | tail -n1 | sed 's/^ERROR: *//'; }
+tem() { command -v "$1" >/dev/null 2>&1; }
+
+# ---------------- Fortinet ----------------
+forti_rodando() { pgrep -x openfortivpn >/dev/null; }
+# "ppp0 10.1.2.3" da interface ppp com IPv4, ou nada.
+forti_tunel() { ip -j -4 addr show 2>/dev/null | jq -r '[.[] | select(.ifname | startswith("ppp")) | select(.addr_info | length > 0)][0] // empty | "\(.ifname) \(.addr_info[0].local)"'; }
+forti_ultimo_erro() { grep -h 'ERROR:' "$log" 2>/dev/null | tail -n1 | sed 's/^ERROR: *//'; }
+
+forti_status() {
+  if t=$(forti_tunel) && [ -n "$t" ]; then
+    printf 'connected\t%s\n' "${t/ / · }"
+  elif forti_rodando; then
+    printf 'connecting\t\n'
+  else
+    printf 'off\t\n'
+  fi
+}
+
+forti_desconectar() {
+  [ -x "$ajudante" ] || return 0
+  sudo -n "$ajudante" desconectar 2>/dev/null || pkill -INT -x openfortivpn 2>/dev/null || true
+}
+
+forti_conectar() {
+  [ -x "$ajudante" ] || { avisar -u critical "VPN não configurada" "Rode o install.sh para instalar o ajudante."; exit 1; }
+  if forti_rodando; then exit 0; fi
+  # Evita duas VPNs ao mesmo tempo.
+  warp_desconectar 2>/dev/null || true
+
+  senha=$(rofi -dmenu -password -p '󰌾 ' -mesg 'Senha da VPN Fortinet' -theme-str 'listview { enabled: false; } entry { placeholder: ""; }' </dev/null) || exit 0
+  [ -n "$senha" ] || exit 0
+  if ! printf '%s\n' "$senha" | sudo -n "$ajudante" conectar 2>/dev/null; then
+    avisar -u critical "Falha na VPN" "Não consegui iniciar o openfortivpn (sudo sem permissão?)."
+    exit 1
+  fi
+  unset senha
+  atualizar
+
+  # Acompanha a conexão em segundo plano para não travar a waybar.
+  (
+    for _ in $(seq 60); do
+      if t=$(forti_tunel) && [ -n "$t" ]; then atualizar; avisar "Fortinet conectada" "${t/ / · }"; exit 0; fi
+      forti_rodando || break
+      sleep 0.5
+    done
+    forti_rodando && sudo -n "$ajudante" desconectar
+    atualizar
+    erro=$(forti_ultimo_erro || true)
+    avisar -u critical "Falha na VPN Fortinet" "${erro:-Não conectou em 30 s. Veja o log (clique direito no ícone).}"
+  ) >/dev/null 2>&1 &
+  disown
+}
+
+# ---------------- WARP (Cloudflare) ----------------
+warp_status() {
+  tem warp-cli || { printf 'missing\t\n'; return 0; }
+  local out st
+  out=$(warp-cli --json status 2>/dev/null || true)
+  st=$(jq -r '.status // empty' <<<"$out" 2>/dev/null || true)
+  case "$st" in
+    Connected)    printf 'connected\t\n' ;;
+    Connecting)   printf 'connecting\t\n' ;;
+    Disconnected|"") printf 'off\t\n' ;;
+    *)            printf 'off\t%s\n' "$st" ;;
+  esac
+}
+
+warp_desconectar() {
+  tem warp-cli || return 0
+  warp-cli disconnect >/dev/null 2>&1 || true
+}
+
+warp_conectar() {
+  tem warp-cli || { avisar -u critical "WARP não encontrado" "Instale o cloudflare-warp-bin (warp-cli)."; exit 1; }
+  # Evita duas VPNs ao mesmo tempo.
+  forti_desconectar 2>/dev/null || true
+  warp-cli connect >/dev/null 2>&1 || true
+  atualizar
+  (
+    for _ in $(seq 30); do
+      IFS=$'\t' read -r st _ <<<"$(warp_status)"
+      [ "$st" = connected ] && { atualizar; avisar "WARP conectado"; exit 0; }
+      [ "$st" = connecting ] || break
+      sleep 0.5
+    done
+    IFS=$'\t' read -r st _ <<<"$(warp_status)"
+    atualizar
+    if [ "$st" = connected ]; then
+      avisar "WARP conectado"
+    else
+      aviso=$(warp-cli status 2>/dev/null | tail -n +1 | head -n 2 | tr '\n' ' ' | sed 's/[[:space:]]\+/ /g')
+      avisar -u critical "Falha no WARP" "${aviso:-Não conectou. Veja: warp-cli status}"
+    fi
+  ) >/dev/null 2>&1 &
+  disown
+}
+
+# ---------------- UI ----------------
+ativo() {
+  local fs ft ws wt
+  IFS=$'\t' read -r fs ft <<<"$(forti_status)"
+  IFS=$'\t' read -r ws wt <<<"$(warp_status)"
+  if [ "$fs" = connected ] || [ "$fs" = connecting ]; then
+    printf 'forti\t%s\t%s\n' "$fs" "$ft"
+  elif [ "$ws" = connected ] || [ "$ws" = connecting ]; then
+    printf 'warp\t%s\t%s\n' "$ws" "$wt"
+  elif [ "$fs" = connecting ]; then
+    printf 'forti\tconnecting\t\n'
+  elif [ "$ws" = connecting ]; then
+    printf 'warp\tconnecting\t\n'
+  else
+    printf 'none\toff\t\n'
+  fi
+}
+
+rotulo_estado() {
+  case "$1" in
+    connected) printf 'conectada' ;;
+    connecting) printf 'conectando…' ;;
+    *) printf 'desconectada' ;;
+  esac
+}
 
 case "${1:-status}" in
   status)
-    if t=$(tunel) && [ -n "$t" ]; then
-      json "󰦝" "connected" "VPN conectada · ${t/ / · }"
-    elif rodando; then
-      json "󰦝" "connecting" "VPN conectando…"
-    else
-      json "󰦞" "off" "VPN desconectada (clique para conectar · direito: log)"
-    fi
+    IFS=$'\t' read -r qual st detalhe <<<"$(ativo)"
+    case "$qual" in
+      forti)
+        if [ "$st" = connected ]; then
+          json "󰦝" "connected" "Fortinet VPN conectada · ${detalhe:-tunel ppp}"
+        else
+          json "󰦝" "connecting" "Fortinet VPN conectando…"
+        fi
+        ;;
+      warp)
+        if [ "$st" = connected ]; then
+          json "󰦝" "connected" "Cloudflare WARP conectado"
+        else
+          json "󰦝" "connecting" "Cloudflare WARP conectando…"
+        fi
+        ;;
+      *)
+        json "󰦞" "off" "VPN desconectada (clique para escolher · direito: log/status)"
+        ;;
+    esac
     ;;
 
-  alternar)
-    [ -x "$ajudante" ] || { avisar -u critical "VPN não configurada" "Rode o install.sh para instalar o ajudante."; exit 1; }
-    if rodando; then
-      sudo -n "$ajudante" desconectar
-      atualizar
-      avisar "VPN desconectada"
-      exit 0
-    fi
+  menu|alternar)
+    IFS=$'\t' read -r fs ft <<<"$(forti_status)"
+    IFS=$'\t' read -r ws wt <<<"$(warp_status)"
+    forti_mark="  "; warp_mark="  "
+    [ "$fs" = connected ] || [ "$fs" = connecting ] && forti_mark="● "
+    [ "$ws" = connected ] || [ "$ws" = connecting ] && warp_mark="● "
+    forti_label="Fortinet VPN (${fs:-off})"
+    warp_label="Cloudflare WARP (${ws:-off})"
+    [ "$ws" = missing ] && warp_label="Cloudflare WARP (indisponível)"
+    [ "$fs" = connected ] && forti_label="Fortinet VPN (conectada${ft:+ · $ft})"
+    [ "$fs" = connecting ] && forti_label="Fortinet VPN (conectando…)"
+    [ "$ws" = connected ] && warp_label="Cloudflare WARP (conectado)"
+    [ "$ws" = connecting ] && warp_label="Cloudflare WARP (conectando…)"
+    escolha=$(printf '%s\n%s\n' "${forti_mark}${forti_label}" "${warp_mark}${warp_label}" \
+      | rofi -dmenu -no-custom -i -p '󰦝 ' -l 2 -mesg 'Selecione a VPN (a ativa desconecta)') || exit 0
+    case "$escolha" in
+      *"Fortinet"*)
+        if [ "$fs" = connected ] || [ "$fs" = connecting ]; then
+          forti_desconectar; atualizar; avisar "Fortinet desconectada"
+        else
+          "$0" conectar forti
+        fi
+        ;;
+      *"WARP"*)
+        if [ "$ws" = missing ]; then
+          avisar -u critical "WARP não encontrado" "Instale o cloudflare-warp-bin (warp-cli)."
+          exit 1
+        fi
+        if [ "$ws" = connected ] || [ "$ws" = connecting ]; then
+          warp_desconectar; atualizar; avisar "WARP desconectado"
+        else
+          "$0" conectar warp
+        fi
+        ;;
+    esac
+    ;;
 
-    senha=$(rofi -dmenu -password -p '󰌾 ' -mesg 'Senha da VPN' -theme-str 'listview { enabled: false; } entry { placeholder: ""; }' </dev/null) || exit 0
-    [ -n "$senha" ] || exit 0
-    if ! printf '%s\n' "$senha" | sudo -n "$ajudante" conectar 2>/dev/null; then
-      avisar -u critical "Falha na VPN" "Não consegui iniciar o openfortivpn (sudo sem permissão?)."
-      exit 1
-    fi
-    unset senha
-    atualizar
+  conectar)
+    case "${2:-}" in
+      forti|fortinet|openfortivpn) forti_conectar ;;
+      warp|cloudflare) warp_conectar ;;
+      *) echo "Uso: vpn conectar forti|warp" >&2; exit 1 ;;
+    esac
+    ;;
 
-    # Acompanha a conexão em segundo plano para não travar a waybar.
-    (
-      for _ in $(seq 60); do
-        if t=$(tunel) && [ -n "$t" ]; then atualizar; avisar "VPN conectada" "${t/ / · }"; exit 0; fi
-        rodando || break
-        sleep 0.5
-      done
-      rodando && sudo -n "$ajudante" desconectar
-      atualizar
-      erro=$(ultimo_erro || true)
-      avisar -u critical "Falha na VPN" "${erro:-Não conectou em 30 s. Veja o log (clique direito no ícone).}"
-    ) >/dev/null 2>&1 &
-    disown
+  desconectar)
+    case "${2:-}" in
+      forti|fortinet|openfortivpn) forti_desconectar; atualizar ;;
+      warp|cloudflare) warp_desconectar; atualizar ;;
+      *) echo "Uso: vpn desconectar forti|warp" >&2; exit 1 ;;
+    esac
     ;;
 
   log)
-    exec setsid -f foot --title 'VPN · log' sh -c "tail -n 50 -F '$log' 2>/dev/null || { echo 'Sem log ainda.'; read -r _; }"
+    IFS=$'\t' read -r qual _ _ <<<"$(ativo)"
+    case "$qual" in
+      warp)
+        exec setsid -f foot --title 'VPN · WARP' sh -c "warp-cli status; echo; echo '--- stats ---'; warp-cli stats 2>/dev/null || true; echo; echo '(q para sair)'; read -r _"
+        ;;
+      *)
+        exec setsid -f foot --title 'VPN · log' sh -c "tail -n 50 -F '$log' 2>/dev/null || { echo 'Sem log da Fortinet ainda.'; echo; warp-cli status 2>/dev/null || true; read -r _; }"
+        ;;
+    esac
     ;;
 
-  *) echo "Uso: vpn status|alternar|log"; exit 1 ;;
+  *) echo "Uso: vpn status|menu|conectar forti|warp|desconectar forti|warp|log"; exit 1 ;;
 esac

@@ -1,0 +1,87 @@
+--- a/src/notification/notification.vala
++++ b/src/notification/notification.vala
+@@ -84,6 +84,12 @@
+ 
+         public int number_of_body_lines { get; construct; default = 10; }
+ 
++        /** Lines shown while a long body is folded */
++        private const int FOLDED_BODY_LINES = 2;
++        private bool body_expanded = false;
++        /** The body with its line breaks, as GTK limits lines per paragraph */
++        private string body_text = "";
++
+         public bool has_inline_reply { get; private set; default = false; }
+ 
+         private static Regex code_regex;
+@@ -174,7 +180,10 @@
+                     switch (gesture.get_current_button ()) {
+                         default:
+                         case Gdk.BUTTON_PRIMARY:
+-                            click_default_action ();
++                            // A folded body expands first; the next click opens it
++                            if (!expand_body ()) {
++                                click_default_action ();
++                            }
+                             break;
+                         case Gdk.BUTTON_MIDDLE:
+                         case Gdk.BUTTON_SECONDARY:
+@@ -266,7 +275,6 @@
+             this.body.set_wrap (true);
+             this.body.set_wrap_mode (Pango.WrapMode.WORD_CHAR);
+             this.body.set_natural_wrap_mode (Gtk.NaturalWrapMode.WORD);
+-            this.body.set_ellipsize (Pango.EllipsizeMode.END);
+ 
+             this.summary.set_wrap (false);
+             this.summary.set_text (param.summary ?? param.app_name);
+@@ -311,8 +319,6 @@
+         private void set_body () {
+             string text = param.body ?? "";
+ 
+-            this.body.set_lines (this.number_of_body_lines);
+-
+             // Reset state
+             body_image.hide ();
+ 
+@@ -403,9 +409,42 @@
+                 this.body.set_text (text);
+             }
+ 
++            this.body_text = this.body.get_text ();
++            // Keeps the body expanded if the notification gets replaced
++            update_body_fold ();
++
+             this.body.set_visible (this.body.get_text ().length > 0);
+         }
+ 
++        private void update_body_fold () {
++            // Same byte length, so the markup attributes stay in place
++            this.body.set_text (body_expanded ? body_text : body_text.replace ("\n", " "));
++            // Ellipsizing has to be off, else GTK still cuts the expanded text
++            this.body.set_ellipsize (body_expanded
++                                     ? Pango.EllipsizeMode.NONE
++                                     : Pango.EllipsizeMode.END);
++            this.body.set_lines (body_expanded ? -1 : FOLDED_BODY_LINES);
++        }
++
++        /** Expands a cut off body. Returns false if there is nothing to expand */
++        private bool expand_body () {
++            if (body_expanded || !body.visible) {
++                return false;
++            }
++            // Line breaks may not fit even if the joined text does
++            Pango.Layout full = body.get_layout ().copy ();
++            full.set_ellipsize (Pango.EllipsizeMode.NONE);
++            full.set_height (-1);
++            full.set_text (body_text, -1);
++            if (!body.get_layout ().is_ellipsized ()
++                && full.get_line_count () <= FOLDED_BODY_LINES) {
++                return false;
++            }
++            body_expanded = true;
++            update_body_fold ();
++            return true;
++        }
++
+         /** Returns the first code found, else null */
+         private string ?parse_body_codes () {
+             if (!ConfigModel.instance.notification_2fa_action) {

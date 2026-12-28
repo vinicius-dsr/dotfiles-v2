@@ -1,0 +1,24 @@
+# Conversor de cursores Windows (.cur/.ani) para Xcursor, usado pelo bin/cursor
+# para instalar o Bibata Aurora 1.2 (animado) no Hyprland/GTK.
+# Versão fixada; PKGBUILD baseado no pacote AUR win2xcur (quantum5/win2xcur).
+pkgname=win2xcur
+pkgver=0.2.1
+pkgrel=1
+pkgdesc="Convert Windows cursors to Xcursor format and vice versa"
+arch=(any)
+url="https://github.com/quantum5/win2xcur"
+license=('GPL-3.0-or-later')
+depends=("python-numpy" "python-wand")
+makedepends=("python-build" "python-installer" "python-setuptools")
+source=("$pkgname-$pkgver.tar.gz::https://github.com/quantum5/win2xcur/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('ad29c1e3317f16984df5887e17c47c6fd396f1e533ef85cf1b83997c462634d7')
+
+build() {
+  cd "$pkgname-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

@@ -162,7 +162,7 @@
         "return-type": "json",
         "interval": 5,
         "signal": 14,
-        "on-click": "vpn alternar",
+        "on-click": "vpn menu",
         "on-click-right": "vpn log"
     },
 
