@@ -28,6 +28,7 @@ while :; do
   printf '%s\n' "${linhas[@]}" | rofi -dmenu -no-custom -p ' ' -l 8 \
     -selected-row "$sel" \
     -mesg '← mês anterior · → próximo · t hoje · Esc fechar' \
+    -kb-move-char-back '' -kb-move-char-forward '' \
     -kb-custom-1 'Left' -kb-custom-2 'Right' -kb-custom-3 't' \
     -theme-str 'inputbar { enabled: false; } window { width: 420px; }' >/dev/null || cod=$?
 
