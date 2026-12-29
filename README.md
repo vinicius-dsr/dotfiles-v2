@@ -56,7 +56,8 @@ parte — por exemplo, instalar o cursor sem rodar `pacman -Syu` nem recompilar 
 | `--utilidades` (`--limpeza`) | ajudante root das utilidades de limpeza (pkexec) |
 | `--calendario` (`--agenda`) | `lvsk-calendar` (AUR) + cores do tema no foot |
 | `--wallpaper` (`--cores`) | cores matugen do wallpaper atual e tema ativo |
-| `--apps` | apps padrão (mimeapps) |
+| `--arke` | [Arke](https://github.com/Koimsurai/Arke), gerenciador de arquivos (instalador oficial, sem root, em `~/.local`) |
+| `--apps` | apps padrão (mimeapps): pastas no Arke, textos no GNOME Text Editor, imagens no Loupe |
 | `--servicos` | NetworkManager/iwd, bluetooth, energia, swayosd |
 
 Várias flags podem ser combinadas e sempre executam na ordem padrão, para não quebrar dependências.
@@ -225,6 +226,14 @@ perto da borda). O ícone só some quando a notificação é fechada ou a centra
 popup ou esperar os 5s não basta. Quem mantém isso é o `bin/notif-lock-icons`, que escuta o D-Bus de
 notificações e grava só os glifos em `~/.cache/notif-lock-icons/glyphs`; conteúdo das notificações
 não é gravado.
+
+## Gerenciador de arquivos (Arke)
+
+O padrão é o [Arke](https://github.com/Koimsurai/Arke) (Rust, renderizado na GPU; build Linux em
+prévia). `install.sh --arke` roda o instalador oficial (`curl ... | sh`, sem root), que coloca o app em
+`~/.local/arke.app` e o link `~/.local/bin/arke`; `--apps` registra o `io.github.koimsurai.Arke.desktop`
+como padrão para `inode/directory`. **SUPER+SHIFT+F** abre o Arke e links de pasta de outros apps também.
+O `nautilus` continua em `packages.txt` como reserva (portal de arquivos do GTK).
 
 ## Calendário
 

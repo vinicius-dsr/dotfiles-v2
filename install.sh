@@ -344,10 +344,29 @@ instalar_wallpaper() {
   aplicar_wallpaper_atual
 }
 
+# ---------------------------------------------------------------- Arke (gerenciador de arquivos)
+instalar_arke() {
+  # Instalador oficial do projeto (https://github.com/Koimsurai/Arke), sem root:
+  # coloca o app em ~/.local/arke.app e o link em ~/.local/bin/arke.
+  if [ -x "$HOME/.local/bin/arke" ]; then
+    info "Arke já instalado"
+    return 0
+  fi
+  info "Instalando o Arke (gerenciador de arquivos)"
+  curl -fsSL https://github.com/Koimsurai/Arke/releases/latest/download/install.sh | sh \
+    || warn "Não consegui instalar o Arke; o nautilus continua como reserva"
+}
+
 # ---------------------------------------------------------------- apps padrão
 instalar_apps() {
-  # Textos no GNOME Text Editor e imagens no Loupe (só acrescenta ao ~/.config/mimeapps.list).
-  info "Definindo apps padrão (textos: gnome-text-editor, imagens: loupe)"
+  # Pastas no Arke, textos no GNOME Text Editor e imagens no Loupe
+  # (só acrescenta ao ~/.config/mimeapps.list).
+  info "Definindo apps padrão (pastas: arke, textos: gnome-text-editor, imagens: loupe)"
+  if [ -f "$HOME/.local/share/applications/io.github.koimsurai.Arke.desktop" ]; then
+    xdg-mime default io.github.koimsurai.Arke.desktop inode/directory
+  else
+    xdg-mime default org.gnome.Nautilus.desktop inode/directory
+  fi
   xdg-mime default org.gnome.TextEditor.desktop \
     text/plain text/markdown text/x-log text/csv text/x-csrc text/x-chdr text/x-c++src \
     text/x-python text/x-script.python text/x-shellscript application/x-shellscript \
@@ -381,7 +400,7 @@ instalar_servicos() {
 [ "$(id -u)" -ne 0 ] || { echo "Rode como seu usuário (sem sudo); o script pede a senha quando precisar."; exit 1; }
 command -v pacman >/dev/null || { echo "Este script é para Arch Linux."; exit 1; }
 
-ETAPAS=(pacotes notificacoes links fontes icones cursor login vpn utilidades calendario wallpaper apps servicos)
+ETAPAS=(pacotes notificacoes links fontes icones cursor login vpn utilidades calendario wallpaper arke apps servicos)
 
 uso() {
   cat <<EOF
@@ -403,7 +422,8 @@ Etapas separadas:
   --utilidades    ajudante root da limpeza do sistema (pkexec) [alias: --limpeza]
   --calendario    lvsk-calendar (AUR) + cores do tema no foot  [alias: --agenda]
   --wallpaper     cores do wallpaper (matugen) e tema atual   [alias: --cores]
-  --apps          apps padrão (mimeapps)
+  --arke          Arke, gerenciador de arquivos (instalador oficial, sem root)
+  --apps          apps padrão (mimeapps; pastas abrem no Arke)
   --servicos      NetworkManager/iwd, bluetooth, energia, swayosd
   --help, -h      mostra esta ajuda
 
@@ -442,6 +462,7 @@ else
       --utilidades|--limpeza) pedido[utilidades]=1 ;;
       --calendario|--agenda) pedido[calendario]=1 ;;
       --wallpaper|--cores) pedido[wallpaper]=1 ;;
+      --arke)         pedido[arke]=1 ;;
       --apps)         pedido[apps]=1 ;;
       --servicos)     pedido[servicos]=1 ;;
       *) echo "Flag desconhecida: $arg" >&2; uso >&2; exit 1 ;;

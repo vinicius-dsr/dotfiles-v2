@@ -5,7 +5,7 @@ local ws = require("hypr.workspaces")
 local terminal = "foot"
 local browser = "librewolf"
 local launcher = "pkill -x rofi || rofi -show drun"   -- o mesmo atalho fecha
-local files = "nautilus"
+local files = "arke"   -- ~/.local/bin/arke (install.sh --arke)
 
 local function bind(keys, description, action, options)
   local opts = options or {}
