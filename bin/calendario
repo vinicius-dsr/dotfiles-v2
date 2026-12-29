@@ -1,6 +1,6 @@
 #!/bin/bash
 # Calendário do clique direito no relógio da waybar: lvsk-calendar no foot.
-# Abre numa janela flutuante 600x500 centralizada com regra one-shot do Hyprland,
+# Abre numa janela flutuante 600x580 centralizada com regra one-shot do Hyprland,
 # sem acumular windowrules globais. Cores, feriados e opções vêm de
 # ~/.config/lvsk-calendar/config (gerado pelo matugen a partir do wallpaper).
 set -euo pipefail
@@ -20,9 +20,14 @@ if [ ! -f "$cfg" ] && [ -f /usr/share/doc/lvsk-calendar/config.example ]; then
   cp /usr/share/doc/lvsk-calendar/config.example "$cfg"
 fi
 
+# O shell do foot nasce com 80x24 e só recebe a geometria real no primeiro
+# configure do Wayland; sem esperar, o lvsk-calendar lê 80x24 e sai com
+# "terminal too small (minimum 56x25)". Espera até 3s pelo tamanho final.
+espera='for ((i=0; i<30; i++)); do read -r rows cols < <(stty size 2>/dev/null) && (( rows >= 25 && cols >= 56 )) && break; sleep 0.1; done; exec env LAUNCHED_BY_LAUNCHER=1 lvsk-calendar'
+
 # LAUNCHED_BY_LAUNCHER=1 faz o lvsk-calendar fechar o foot ao sair (q).
 # foot é forçado aqui: o launcher do pacote prefere kitty/ghostty, se existirem.
-term=(foot --title=lvsk-calendar env LAUNCHED_BY_LAUNCHER=1 lvsk-calendar)
+term=(foot --title=lvsk-calendar bash -c "$espera")
 
 # Escapa para literal Lua (mesmo esquema do lvsk-calendar-launcher upstream).
 lua_quote() {
@@ -32,7 +37,7 @@ lua_quote() {
 
 if [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] && command -v hyprctl >/dev/null; then
   printf -v cmd '%q ' "${term[@]}"
-  spawn="[float; size 600 500; center] ${cmd}"
+  spawn="[float; size 600 580; center] ${cmd}"
   if reply=$(hyprctl dispatch "hl.dsp.exec_cmd($(lua_quote "$spawn"))" 2>&1) &&
      [[ -z "$reply" || "$reply" == "ok" ]]; then
     exit 0

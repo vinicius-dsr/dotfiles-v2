@@ -229,7 +229,7 @@ não é gravado.
 ## Calendário
 
 Clique direito no relógio da waybar abre o [lvsk-calendar](https://github.com/Gianluska/lvsk-calendar)
-numa janela flutuante do `foot` (600×500, centralizada, sem acumular windowrules). O clique esquerdo
+numa janela flutuante do `foot` (600×580, centralizada, sem acumular windowrules). O clique esquerdo
 no relógio alterna a hora com a data `dd-mm-yy`.
 
 | Tecla | Ação |
