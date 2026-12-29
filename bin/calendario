@@ -1,45 +1,43 @@
 #!/bin/bash
-# Calendário do clique direito no relógio da waybar.
-# Mostra o mês no rofi (cal do util-linux, pt_BR, semana começando na segunda)
-# com a linha do dia de hoje selecionada. ←/→ trocam de mês; t volta a hoje.
+# Calendário do clique direito no relógio da waybar: lvsk-calendar no foot.
+# Abre numa janela flutuante 600x500 centralizada com regra one-shot do Hyprland,
+# sem acumular windowrules globais. Cores, feriados e opções vêm de
+# ~/.config/lvsk-calendar/config (gerado pelo matugen a partir do wallpaper).
 set -euo pipefail
 
-hoje_ano=$(date +%Y)
-hoje_mes=$((10#$(date +%m)))
-hoje_dia=$((10#$(date +%e)))
-ano=$hoje_ano
-mes=$hoje_mes
+if ! command -v lvsk-calendar >/dev/null; then
+  msg="lvsk-calendar não instalado (rode: ./install.sh --calendario)"
+  notify-send -a Calendário "$msg" 2>/dev/null || true
+  echo "$msg" >&2
+  exit 1
+fi
 
-while :; do
-  mapfile -t linhas < <(cal -m "$mes" "$ano" | sed '/^[[:space:]]*$/d')
+# Primeiro uso sem matugen: semeia o config de exemplo para não abrir com o
+# background padrão orbital antes de `wallpaper` gerar o arquivo colorido.
+cfg="${XDG_CONFIG_HOME:-$HOME/.config}/lvsk-calendar/config"
+if [ ! -f "$cfg" ] && [ -f /usr/share/doc/lvsk-calendar/config.example ]; then
+  mkdir -p "$(dirname "$cfg")"
+  cp /usr/share/doc/lvsk-calendar/config.example "$cfg"
+fi
 
-  sel=0
-  if [ "$ano" = "$hoje_ano" ] && [ "$mes" = "$hoje_mes" ]; then
-    for ((i = 0; i < ${#linhas[@]}; i++)); do
-      (( i < 2 )) && continue # título do mês e cabeçalho dos dias da semana
-      if printf '%s\n' "${linhas[i]}" | grep -Eq "(^|[[:space:]])${hoje_dia}([[:space:]]|$)"; then
-        sel=$i
-        break
-      fi
-    done
+# LAUNCHED_BY_LAUNCHER=1 faz o lvsk-calendar fechar o foot ao sair (q).
+# foot é forçado aqui: o launcher do pacote prefere kitty/ghostty, se existirem.
+term=(foot --title=lvsk-calendar env LAUNCHED_BY_LAUNCHER=1 lvsk-calendar)
+
+# Escapa para literal Lua (mesmo esquema do lvsk-calendar-launcher upstream).
+lua_quote() {
+  local value="${1//\\/\\\\}"
+  printf '"%s"' "${value//\"/\\\"}"
+}
+
+if [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] && command -v hyprctl >/dev/null; then
+  printf -v cmd '%q ' "${term[@]}"
+  spawn="[float; size 600 500; center] ${cmd}"
+  if reply=$(hyprctl dispatch "hl.dsp.exec_cmd($(lua_quote "$spawn"))" 2>&1) &&
+     [[ -z "$reply" || "$reply" == "ok" ]]; then
+    exit 0
   fi
+  exec hyprctl dispatch exec "$spawn" >/dev/null
+fi
 
-  cod=0
-  printf '%s\n' "${linhas[@]}" | rofi -dmenu -no-custom -p ' ' -l 8 \
-    -selected-row "$sel" \
-    -mesg '← mês anterior · → próximo · t hoje · Esc fechar' \
-    -kb-move-char-back '' -kb-move-char-forward '' \
-    -kb-custom-1 'Left' -kb-custom-2 'Right' -kb-custom-3 't' \
-    -theme-str 'inputbar { enabled: false; } window { width: 420px; }' >/dev/null || cod=$?
-
-  case "$cod" in
-    10|11) # mês anterior / próximo
-      passo='-1 month'
-      [ "$cod" = 11 ] && passo='+1 month'
-      read -r mes ano < <(date -d "$ano-$mes-01 $passo" '+%m %Y')
-      mes=$((10#$mes))
-      ;;
-    12) mes=$hoje_mes; ano=$hoje_ano ;;
-    *) exit 0 ;;
-  esac
-done
+exec "${term[@]}"

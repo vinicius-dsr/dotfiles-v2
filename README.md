@@ -54,6 +54,7 @@ parte — por exemplo, instalar o cursor sem rodar `pacman -Syu` nem recompilar 
 | `--login` (`--greeter`) | greetd + hyprlogin (compilado do PKGBUILD local) |
 | `--vpn` | ajudante root e regra de sudo da VPN Fortinet |
 | `--utilidades` (`--limpeza`) | ajudante root das utilidades de limpeza (pkexec) |
+| `--calendario` (`--agenda`) | `lvsk-calendar` (AUR) + cores do tema no foot |
 | `--wallpaper` (`--cores`) | cores matugen do wallpaper atual e tema ativo |
 | `--apps` | apps padrão (mimeapps) |
 | `--servicos` | NetworkManager/iwd, bluetooth, energia, swayosd |
@@ -113,7 +114,7 @@ editar no Gradia (cortar, setas, texto, desfoque, fundo).
 | `bin/cursor`, `system/win2xcur/` | Cursor Bibata Aurora 1.2 animado (convertido de Windows para Xcursor; segue dark/light) |
 | `config/matugen/` | Templates de cores de todos os apps |
 | `bin/atalhos` | Lista os atalhos do Hyprland que têm descrição, no rofi (SUPER+K) |
-| `bin/calendario` | Calendário mensal no rofi, aberto pelo clique direito no relógio da waybar |
+| `bin/calendario` | Abre o `lvsk-calendar` no foot (flutuante), pelo clique direito no relógio da waybar |
 | `bin/captura` | Capturas de tela (área, tela, janela, pasta) com cópia e notificação |
 | `bin/rofi` | Wrapper que contorna falhas do rofi no Hyprland (abre em janela normal, limpa `rofi.pid` velho) |
 | `bin/ssh-term` | SSH com `TERM=xterm-256color` quando o terminal local (foot, kitty...) não é conhecido pelo servidor |
@@ -189,7 +190,7 @@ flutuante no centro, e o mesmo atalho fecha.
 | Brilho | % (rolar ajusta) | — | teclas de brilho | `brightnessctl` |
 | Bateria | %, cor por nível, tempo no tooltip | alterna o perfil de energia | SUPER+CTRL+P | `powerprofilesctl` |
 | Atividade | — | — | SUPER+SHIFT+T | `btop` |
-| Relógio | `HH:MM`, tooltip `dd-mm-YYYY` | clique esquerdo: data `dd-mm-yy`; direito: calendário (←/→ mês, `t` hoje) | — | `cal`, `rofi` |
+| Relógio | `HH:MM`, tooltip `dd-mm-YYYY` | clique esquerdo: data `dd-mm-yy`; direito: calendário | — | `lvsk-calendar`, `foot` |
 
 Quando a bateria chega a 10% descarregando, aparece um aviso (`bateria-baixa`).
 
@@ -224,6 +225,26 @@ perto da borda). O ícone só some quando a notificação é fechada ou a centra
 popup ou esperar os 5s não basta. Quem mantém isso é o `bin/notif-lock-icons`, que escuta o D-Bus de
 notificações e grava só os glifos em `~/.cache/notif-lock-icons/glyphs`; conteúdo das notificações
 não é gravado.
+
+## Calendário
+
+Clique direito no relógio da waybar abre o [lvsk-calendar](https://github.com/Gianluska/lvsk-calendar)
+numa janela flutuante do `foot` (600×500, centralizada, sem acumular windowrules). O clique esquerdo
+no relógio alterna a hora com a data `dd-mm-yy`.
+
+| Tecla | Ação |
+|---|---|
+| `↑↓←→` ou `hjkl` | Navegar dias/semanas |
+| `[` `]` / `{` `}` | Mês anterior/próximo / ano anterior/próximo |
+| `t` | Voltar a hoje |
+| `a` `e` `d` | Adicionar / editar / apagar evento no dia selecionado |
+| `q` | Fechar (a janela do foot fecha junto) |
+
+Feriados brasileiros vêm da API [Nager.Date](https://date.nager.at) (cache em `~/.cache/lvsk-calendar/`),
+eventos ficam em `~/.local/share/lvsk-calendar/events.tsv`. As cores e opções em
+`~/.config/lvsk-calendar/config` são geradas pelo matugen a partir do wallpaper
+(`config/matugen/templates/lvsk-calendar-config`); para alterar algo permanente, edite esse template e
+rode `wallpaper`. Instale com `~/dotfiles/install.sh --calendario`.
 
 ## Workspaces por monitor
 

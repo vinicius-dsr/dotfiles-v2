@@ -44,6 +44,10 @@ output_path = "~/.config/swayosd/colors-matugen.css"
 input_path = "~/.config/matugen/templates/foot-colors.ini"
 output_path = "~/.config/foot/colors-matugen.ini"
 
+[templates.lvskcalendar]
+input_path = "~/.config/matugen/templates/lvsk-calendar-config"
+output_path = "~/.config/lvsk-calendar/config"
+
 [templates.nvim]
 input_path = "~/.config/matugen/templates/nvim-colors.lua"
 output_path = "~/.config/nvim/lua/config/palette.lua"

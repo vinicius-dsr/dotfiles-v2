@@ -1,0 +1,15 @@
+# Gerado pelo matugen a partir do wallpaper: não edite, rode `wallpaper`.
+color_scheme=monochrome
+background_style=minimal
+skip_splash=true
+holidays_enabled=true
+country_code=BR
+events_enabled=true
+color_base={{colors.on_surface.default.hex}}
+color_base_dim={{colors.on_surface_variant.default.hex}}
+color_base_dimmer={{colors.outline.default.hex}}
+color_accent={{colors.primary.default.hex}}
+color_accent_bright={{colors.tertiary.default.hex}}
+color_subtle={{colors.outline_variant.default.hex}}
+color_highlight={{colors.primary.default.hex}}
+color_bg={{colors.surface.default.hex}}

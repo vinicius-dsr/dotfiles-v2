@@ -304,11 +304,28 @@ instalar_utilidades() {
     /usr/local/lib/dotfiles/limpeza-sistema
 }
 
+# ---------------------------------------------------------------- calendário (lvsk-calendar)
+instalar_calendario() {
+  # Calendário TUI no foot, aberto pelo clique direito no relógio (bin/calendario).
+  # As cores do calendário são geradas pelo matugen (templates/lvsk-calendar-config).
+  info "Instalando o calendário (lvsk-calendar)"
+  if ! command -v lvsk-calendar >/dev/null; then
+    if command -v yay >/dev/null; then
+      yay -S --needed --noconfirm lvsk-calendar
+    else
+      warn "yay não encontrado: instale lvsk-calendar do AUR manualmente"
+      return 0
+    fi
+  fi
+  backup_and_link "$DOTFILES/bin/calendario" "$HOME/.local/bin/calendario"
+  # Gera ~/.config/lvsk-calendar/config com as cores do wallpaper atual.
+  aplicar_wallpaper_atual
+}
+
 # ---------------------------------------------------------------- cores do wallpaper
-instalar_wallpaper() {
-  # Gera as cores de todos os apps (matugen). Na reinstalação, mantém o wallpaper atual.
+aplicar_wallpaper_atual() {
+  # Na reinstalação, mantém o wallpaper e o modo (dark/light) atuais.
   local STATE WALL MODE
-  info "Gerando as cores a partir do wallpaper"
   STATE="${XDG_STATE_HOME:-$HOME/.local/state}/wallpaper"
   WALL="$DOTFILES/config/wallpaper/starwars.png"
   MODE=dark
@@ -319,6 +336,12 @@ instalar_wallpaper() {
   else
     "$DOTFILES/bin/wallpaper" "$WALL"
   fi
+}
+
+instalar_wallpaper() {
+  # Gera as cores de todos os apps (matugen) a partir do wallpaper atual.
+  info "Gerando as cores a partir do wallpaper"
+  aplicar_wallpaper_atual
 }
 
 # ---------------------------------------------------------------- apps padrão
@@ -358,7 +381,7 @@ instalar_servicos() {
 [ "$(id -u)" -ne 0 ] || { echo "Rode como seu usuário (sem sudo); o script pede a senha quando precisar."; exit 1; }
 command -v pacman >/dev/null || { echo "Este script é para Arch Linux."; exit 1; }
 
-ETAPAS=(pacotes notificacoes links fontes icones cursor login vpn utilidades wallpaper apps servicos)
+ETAPAS=(pacotes notificacoes links fontes icones cursor login vpn utilidades calendario wallpaper apps servicos)
 
 uso() {
   cat <<EOF
@@ -378,6 +401,7 @@ Etapas separadas:
   --login         greetd + hyprlogin + ativação do greetd     [alias: --greeter]
   --vpn           ajudante root e sudoers da VPN Fortinet
   --utilidades    ajudante root da limpeza do sistema (pkexec) [alias: --limpeza]
+  --calendario    lvsk-calendar (AUR) + cores do tema no foot  [alias: --agenda]
   --wallpaper     cores do wallpaper (matugen) e tema atual   [alias: --cores]
   --apps          apps padrão (mimeapps)
   --servicos      NetworkManager/iwd, bluetooth, energia, swayosd
@@ -416,6 +440,7 @@ else
       --login|--greeter) pedido[login]=1 ;;
       --vpn)          pedido[vpn]=1 ;;
       --utilidades|--limpeza) pedido[utilidades]=1 ;;
+      --calendario|--agenda) pedido[calendario]=1 ;;
       --wallpaper|--cores) pedido[wallpaper]=1 ;;
       --apps)         pedido[apps]=1 ;;
       --servicos)     pedido[servicos]=1 ;;
