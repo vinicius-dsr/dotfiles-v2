@@ -277,13 +277,12 @@ instalar_login() {
   sudo systemctl enable greetd.service >/dev/null 2>&1 || warn "Não consegui ativar o greetd"
 }
 
-# ---------------------------------------------------------------- VPN (Fortinet + WARP)
+# ---------------------------------------------------------------- VPN (Fortinet)
 instalar_vpn() {
   # Fortinet: ajudante root (copiado, não linkado) e sudo sem senha só para ele; a senha da VPN é
   # pedida no rofi. O perfil fica em /etc/openfortivpn/config (sem a senha) e não é tocado aqui.
-  # WARP: usa warp-cli no usuário (sem sudo). O botão da waybar abre um seletor (rofi) entre as duas.
   local sudoers_tmp
-  info "Configurando a VPN (Fortinet/WARP) na waybar"
+  info "Configurando a VPN Fortinet na waybar"
   sudo install -D -o root -g root -m755 "$DOTFILES/system/vpn/vpn-fortinet" /usr/local/lib/dotfiles/vpn-fortinet
   sudoers_tmp="$(mktemp)"
   sed "s/@USUARIO@/$USER/" "$DOTFILES/system/vpn/sudoers" > "$sudoers_tmp"
@@ -293,6 +292,16 @@ instalar_vpn() {
     warn "Regra de sudo da VPN inválida; não instalada"
   fi
   rm -f "$sudoers_tmp"
+}
+
+# ---------------------------------------------------------------- utilidades (limpeza do sistema)
+instalar_utilidades() {
+  # Ajudante root para limpeza de caches/logs/TRIM, chamado via pkexec (senha pelo polkit,
+  # sem regra de sudo sem senha). O usuário limpa lixeira e ~/.cache direto, sem root.
+  info "Instalando as utilidades de limpeza do sistema"
+  backup_and_link "$DOTFILES/bin/utilidades" "$HOME/.local/bin/utilidades"
+  sudo install -D -o root -g root -m755 "$DOTFILES/system/utilidades/limpeza-sistema" \
+    /usr/local/lib/dotfiles/limpeza-sistema
 }
 
 # ---------------------------------------------------------------- cores do wallpaper
@@ -349,7 +358,7 @@ instalar_servicos() {
 [ "$(id -u)" -ne 0 ] || { echo "Rode como seu usuário (sem sudo); o script pede a senha quando precisar."; exit 1; }
 command -v pacman >/dev/null || { echo "Este script é para Arch Linux."; exit 1; }
 
-ETAPAS=(pacotes notificacoes links fontes icones cursor login vpn wallpaper apps servicos)
+ETAPAS=(pacotes notificacoes links fontes icones cursor login vpn utilidades wallpaper apps servicos)
 
 uso() {
   cat <<EOF
@@ -367,7 +376,8 @@ Etapas separadas:
   --cursor [N]    win2xcur + cursor Bibata Aurora 1.2 animado (dark/light); N = tamanho em px
                   (24, 32, 48...; padrão 24 se omitido)        [ex.: --cursor 32]
   --login         greetd + hyprlogin + ativação do greetd     [alias: --greeter]
-  --vpn           ajudante root e sudoers da VPN
+  --vpn           ajudante root e sudoers da VPN Fortinet
+  --utilidades    ajudante root da limpeza do sistema (pkexec) [alias: --limpeza]
   --wallpaper     cores do wallpaper (matugen) e tema atual   [alias: --cores]
   --apps          apps padrão (mimeapps)
   --servicos      NetworkManager/iwd, bluetooth, energia, swayosd
@@ -405,6 +415,7 @@ else
         cursor_tamanho="${arg#--cursor=}" ;;
       --login|--greeter) pedido[login]=1 ;;
       --vpn)          pedido[vpn]=1 ;;
+      --utilidades|--limpeza) pedido[utilidades]=1 ;;
       --wallpaper|--cores) pedido[wallpaper]=1 ;;
       --apps)         pedido[apps]=1 ;;
       --servicos)     pedido[servicos]=1 ;;

@@ -1,0 +1,224 @@
+#!/bin/bash
+# Utilidades do sistema na waybar (custom/utilidades).
+#   utilidades status      JSON para a waybar
+#   utilidades menu        rofi com ações (clique direito / clique)
+#   utilidades limpar      limpeza completa segura (cache + lixeira + logs + trim)
+#   utilidades <acao>      ação individual (ver case abaixo)
+set -euo pipefail
+
+sinal=15
+state="${XDG_STATE_HOME:-$HOME/.local/state}/utilidades"
+ultimo="$state/ultimo"
+log="$state/ultimo.log"
+ajudante=/usr/local/lib/dotfiles/limpeza-sistema
+
+mkdir -p "$state"
+
+json() { jq -cn --arg text "$1" --arg class "$2" --arg tooltip "$3" '{text:$text, class:$class, tooltip:$tooltip}'; }
+atualizar() { pkill -RTMIN+$sinal -x waybar 2>/dev/null || true; }
+avisar() { notify-send -a Utilidades -i preferences-system "$@" 2>/dev/null || true; }
+tem() { command -v "$1" >/dev/null 2>&1; }
+humano() { numfmt --to=iec --suffix=B --format='%.1f' "${1:-0}" 2>/dev/null || echo "${1:-0}B"; }
+
+tamanho_caminhos() {
+  local total=0 s
+  for p in "$@"; do
+    [ -e "$p" ] || continue
+    s=$(du -sb "$p" 2>/dev/null | awk '{print $1}' || echo 0)
+    total=$((total + ${s:-0}))
+  done
+  printf '%s' "$total"
+}
+
+caches_usuario() {
+  local dirs=()
+  local base="${XDG_CACHE_HOME:-$HOME/.cache}"
+  for n in thumbnails mesa_shader_cache pip uv npm yarn pnpm go-build electron electron-builder typescript node-gyp cargo-deno \
+           flatpak/system-cache fontconfig; do
+    [ -e "$base/$n" ] && dirs+=("$base/$n")
+  done
+  # builds do yay/paru (códigos-fonte baixados; seguro apagar)
+  for n in yay paru; do
+    if [ -d "$base/$n" ]; then
+      while IFS= read -r -d '' d; do dirs+=("$d"); done < <(find "$base/$n" -mindepth 1 -maxdepth 1 -type d -print0 2>/dev/null)
+    fi
+  done
+  printf '%s\n' "${dirs[@]+"${dirs[@]}"}"
+}
+
+limpar_usuario() {
+  local antes depois liberado=0 n
+  antes=$(tamanho_caminhos "${XDG_CACHE_HOME:-$HOME/.cache}")
+  # caches conhecidos
+  while IFS= read -r d; do
+    [ -n "$d" ] && [ -e "$d" ] && rm -rf -- "$d" 2>/dev/null || true
+  done < <(caches_usuario)
+  # cache de sessão do usuário (logs do journal do usuário)
+  journalctl --user --vacuum-size=50M >/dev/null 2>&1 || true
+  depois=$(tamanho_caminhos "${XDG_CACHE_HOME:-$HOME/.cache}")
+  [ "$antes" -gt "$depois" ] && liberado=$((antes - depois)) || liberado=0
+  printf '%s' "$liberado"
+}
+
+limpar_lixeira() {
+  local antes=0 depois=0
+  antes=$(tamanho_caminhos "$HOME/.local/share/Trash/files" "$HOME/.local/share/Trash/info")
+  if tem gio; then gio trash --empty 2>/dev/null || true
+  else rm -rf -- "$HOME/.local/share/Trash/files" "$HOME/.local/share/Trash/info" 2>/dev/null || true
+       mkdir -p "$HOME/.local/share/Trash/files" "$HOME/.local/share/Trash/info"
+  fi
+  depois=$(tamanho_caminhos "$HOME/.local/share/Trash/files" "$HOME/.local/share/Trash/info")
+  [ "$antes" -gt "$depois" ] && printf '%s' "$((antes - depois))" || printf '0'
+}
+
+limpar_yay() {
+  local antes depois base="${XDG_CACHE_HOME:-$HOME/.cache}"
+  antes=$(tamanho_caminhos "$base/yay" "$base/paru")
+  rm -rf -- "$base/yay" "$base/paru" 2>/dev/null || true
+  depois=$(tamanho_caminhos "$base/yay" "$base/paru")
+  [ "$antes" -gt "$depois" ] && printf '%s' "$((antes - depois))" || printf '0'
+}
+
+acao_root() {
+  local acao="$1"
+  [ -x "$ajudante" ] || { echo "Ajudante não instalado. Rode: ~/dotfiles/install.sh --utilidades" >&2; return 1; }
+  pkexec "$ajudante" "$acao"
+}
+
+resumo_mem() {
+  local total usado disp
+  read -r _ total usado _ _ _ disp _ < <(free -b | awk 'NR==2')
+  printf 'RAM: %s usada de %s (disponível %s)\n' "$(humano "$usado")" "$(humano "$total")" "$(humano "$disp")"
+}
+
+relatorio() {
+  local cache_home trash pacpkg journal
+  cache_home=$(du -sh "${XDG_CACHE_HOME:-$HOME/.cache}" 2>/dev/null | awk '{print $1}' || true)
+  trash=$(du -sh "$HOME/.local/share/Trash" 2>/dev/null | awk '{print $1}' || true)
+  pacpkg=$(du -sh /var/cache/pacman/pkg 2>/dev/null | awk '{print $1}' || true)
+  journal=$(du -sh /var/log/journal 2>/dev/null | awk '{print $1}' || true)
+  printf 'Cache do usuário (~/.cache): %s\n' "${cache_home:-0}"
+  printf 'Lixeira: %s\n' "${trash:-0}"
+  printf 'Cache pacman (/var/cache/pacman/pkg): %s\n' "${pacpkg:-0}"
+  printf 'Logs do sistema (journal): %s\n' "${journal:-0}"
+  echo
+  resumo_mem
+  echo
+  swapon --show --noheadings 2>/dev/null | awk '{printf "Swap: %s usado %s\n", $3, $4}' || true
+}
+
+soma_root() {
+  # Soma o tamanho dos alvos root, antes/depois de uma ação.
+  tamanho_caminhos /var/cache/pacman/pkg /var/lib/flatpak /var/log/journal
+}
+
+rodar_limpeza() {
+  local modo="$1" total=0 antes depois v
+  : > "$log"
+  exec 9>"$state/.lock"
+  flock -n 9 || { avisar "Utilidades" "Já existe uma limpeza em andamento."; exit 0; }
+  avisar "Utilidades" "Iniciando limpeza (${modo})..."
+
+  printf 'Utilidades - %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" >>"$log"
+  atualizar
+
+  case "$modo" in
+    completa|usuario)
+      echo "== Cache do usuário ==" >>"$log"
+      v=$(limpar_usuario); total=$((total + v))
+      echo "Liberado: $(humano "$v")" >>"$log"
+      ;;&
+    completa|lixeira)
+      echo "== Lixeira ==" >>"$log"
+      v=$(limpar_lixeira); total=$((total + v))
+      echo "Liberado: $(humano "$v")" >>"$log"
+      ;;&
+    completa)
+      # Uma única senha pkexec para pacman + flatpak + logs + TRIM.
+      echo "== Limpeza do sistema (pkexec) ==" >>"$log"
+      antes=$(soma_root)
+      acao_root completa >>"$log" 2>&1 || echo "(falhou ou cancelado)" >>"$log"
+      depois=$(soma_root)
+      [ "$antes" -gt "$depois" ] && total=$((total + antes - depois))
+      echo "Liberado no sistema: $(humano "$((antes - depois))")" >>"$log"
+      ;;
+    pacman|flatpak|logs|trim)
+      echo "== $modo (pkexec) ==" >>"$log"
+      antes=$(soma_root)
+      acao_root "$modo" >>"$log" 2>&1 || echo "(falhou ou cancelado)" >>"$log"
+      depois=$(soma_root)
+      [ "$antes" -gt "$depois" ] && total=$((total + antes - depois))
+      ;;
+    ram)
+      echo "== Page cache (RAM) ==" >>"$log"
+      acao_root ram >>"$log" 2>&1 || echo "(falhou ou cancelado)" >>"$log"
+      ;;
+    yay)
+      echo "== Cache de build do yay/paru ==" >>"$log"
+      v=$(limpar_yay); total=$((total + v))
+      echo "Liberado: $(humano "$v")" >>"$log"
+      ;;
+  esac
+
+  printf '\nTotal liberado: %s\n' "$(humano "$total")" >>"$log"
+  printf '%s|%s|%s\n' "$(date '+%H:%M')" "$(humano "$total")" "$modo" > "$ultimo"
+  atualizar
+  avisar "Limpeza concluída" "Liberado: $(humano "$total") ($modo)"
+}
+
+case "${1:-status}" in
+  status)
+    if [ -f "$ultimo" ]; then
+      IFS='|' read -r hora valor modo < "$ultimo" || true
+      json "󰃢" "ok" "Utilidades do sistema
+Última limpeza: ${hora:-?} · ${valor:-0} liberados (${modo:-?})
+Clique: limpeza completa · Direito: menu"
+    else
+      json "󰃢" "idle" "Utilidades do sistema
+Clique: limpeza completa
+Direito: menu / atividades (btop)"
+    fi
+    ;;
+
+  menu)
+    escolha=$(printf '%s\n' \
+      "󰃢  Limpeza completa (cache, lixeira, logs, TRIM)" \
+      "󰏖  Limpar cache de pacotes (pacman)" \
+      "󰏖  Limpar cache do yay/paru" \
+      "  Remover Flatpaks não usados" \
+      "󰩺  Esvaziar lixeira" \
+      "󰋻  Limpar caches do usuário (~/.cache)" \
+      "󰎈  Limpar logs do sistema (journal)" \
+      "󰋊  TRIM SSD" \
+      "󰍛  Liberar page cache (RAM)" \
+      "󰨇  Ver atividades em segundo plano (btop)" \
+      "󰈙  Ver último relatório" \
+      | rofi -dmenu -no-custom -i -p '󰃢 ' -l 11 -mesg 'Utilidades do sistema') || exit 0
+    case "$escolha" in
+      *"Limpeza completa"*)           "$0" limpar completa ;;
+      *"cache de pacotes"*)           "$0" limpar pacman ;;
+      *"yay/paru"*)                   "$0" limpar yay ;;
+      *"Flatpak"*)                    "$0" limpar flatpak ;;
+      *"lixeira"*)                    "$0" limpar lixeira ;;
+      *"caches do usuário"*)          "$0" limpar usuario ;;
+      *"logs do sistema"*)            "$0" limpar logs ;;
+      *"TRIM"*)                       "$0" limpar trim ;;
+      *"page cache"*)                 "$0" limpar ram ;;
+      *"atividades"*)                 tui atividade ;;
+      *"último relatório"*|*"relatório"*)
+        exec setsid -f foot --title 'Utilidades · relatório' sh -c "cat '$log' 2>/dev/null || echo 'Nenhuma limpeza executada ainda.'; echo; echo '--- estado atual ---'; '$0' relatorio; echo; echo '(q para sair)'; read -r _"
+        ;;
+    esac
+    ;;
+
+  limpar)
+    modo="${2:-completa}"
+    ( rodar_limpeza "$modo" ) >/dev/null 2>&1 &
+    disown
+    ;;
+
+  relatorio) relatorio ;;
+  atividades) exec tui atividade ;;
+
+  *) echo "Uso: utilidades status|menu|limpar [completa|usuario|lixeira|pacman|flatpak|logs|trim|ram|yay]|relatorio|atividades"; exit 1 ;;
+esac

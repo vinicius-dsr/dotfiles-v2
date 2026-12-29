@@ -16,6 +16,7 @@
         "custom/sep",
         "network",
         "custom/vpn",
+        "custom/utilidades",
         "custom/bluetooth",
         "wireplumber",
         "backlight",
@@ -95,7 +96,11 @@
     },
 
     "clock": {
-        "format-alt": "{:%Y-%m-%d}"
+        "format": "{:%H:%M}",
+        "format-alt": "{:%d-%m-%y}",
+        "format-alt-click": 1,
+        "tooltip-format": "{:%d-%m-%Y}",
+        "on-click-right": "calendario"
     },
 
     // Café: ligado, a tela não escurece, não bloqueia, não apaga e o PC não suspende (ver vídeos).
@@ -162,8 +167,17 @@
         "return-type": "json",
         "interval": 5,
         "signal": 14,
-        "on-click": "vpn menu",
+        "on-click": "vpn alternar",
         "on-click-right": "vpn log"
+    },
+
+    "custom/utilidades": {
+        "exec": "utilidades status",
+        "return-type": "json",
+        "interval": 300,
+        "signal": 15,
+        "on-click": "utilidades limpar completa",
+        "on-click-right": "utilidades menu"
     },
 
     "custom/bluetooth": {

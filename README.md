@@ -52,7 +52,8 @@ parte — por exemplo, instalar o cursor sem rodar `pacman -Syu` nem recompilar 
 | `--icones` | ícones Colloid (todas as cores) |
 | `--cursor [N]` | `win2xcur` + cursor Bibata Aurora 1.2 animado (dark/light) em `N` px (padrão 24; ex.: `32`, `48`) |
 | `--login` (`--greeter`) | greetd + hyprlogin (compilado do PKGBUILD local) |
-| `--vpn` | ajudante root e regra de sudo da VPN |
+| `--vpn` | ajudante root e regra de sudo da VPN Fortinet |
+| `--utilidades` (`--limpeza`) | ajudante root das utilidades de limpeza (pkexec) |
 | `--wallpaper` (`--cores`) | cores matugen do wallpaper atual e tema ativo |
 | `--apps` | apps padrão (mimeapps) |
 | `--servicos` | NetworkManager/iwd, bluetooth, energia, swayosd |
@@ -112,11 +113,13 @@ editar no Gradia (cortar, setas, texto, desfoque, fundo).
 | `bin/cursor`, `system/win2xcur/` | Cursor Bibata Aurora 1.2 animado (convertido de Windows para Xcursor; segue dark/light) |
 | `config/matugen/` | Templates de cores de todos os apps |
 | `bin/atalhos` | Lista os atalhos do Hyprland que têm descrição, no rofi (SUPER+K) |
+| `bin/calendario` | Calendário mensal no rofi, aberto pelo clique direito no relógio da waybar |
 | `bin/captura` | Capturas de tela (área, tela, janela, pasta) com cópia e notificação |
 | `bin/rofi` | Wrapper que contorna falhas do rofi no Hyprland (abre em janela normal, limpa `rofi.pid` velho) |
 | `bin/ssh-term` | SSH com `TERM=xterm-256color` quando o terminal local (foot, kitty...) não é conhecido pelo servidor |
 | `bin/suspender-na-bateria` | Usado pelo hypridle: suspende só na bateria, nunca na tomada |
 | `bin/vpn`, `system/vpn/` | VPN Fortinet na waybar (veja a seção abaixo) |
+| `bin/utilidades`, `system/utilidades/` | Limpeza de caches, lixeira, logs, RAM e atividades (veja a seção abaixo) |
 | `bin/bluetooth-status` | Módulo `custom/bluetooth` da waybar (ícone, fone e bateria) |
 | `shell/` | Extras do fish e prompt starship (veja a seção Shell) |
 | `extras/userChrome.css` | Visual do LibreWolf (veja a seção abaixo) |
@@ -179,12 +182,14 @@ flutuante no centro, e o mesmo atalho fecha.
 | Item | Waybar | Clique | Atalho | App |
 |---|---|---|---|---|
 | Wi-Fi | ícone + % do sinal (rede no tooltip) | abre | SUPER+CTRL+N | `impala` |
-| VPN | 󰦝 verde conectada, cinza desconectada | abre seletor Fortinet/WARP (rofi); direito: log/status da VPN ativa | — | `openfortivpn`, `warp-cli` |
+| VPN | 󰦝 verde conectada, cinza desconectada | conecta/desconecta (pede a senha no rofi); direito: log | — | `openfortivpn` |
+| Utilidades | 󰃢 limpeza do sistema | clique: limpeza completa; direito: menu de ações | — | `pacman`, `flatpak`, `gio trash`, `journalctl`, `fstrim` |
 | Bluetooth | ícone + nº conectados | abre | SUPER+CTRL+B | `bluetui` |
 | Áudio | volume (rolar ajusta) | abre / botão direito = mudo | SUPER+CTRL+A | `wiremix` |
 | Brilho | % (rolar ajusta) | — | teclas de brilho | `brightnessctl` |
 | Bateria | %, cor por nível, tempo no tooltip | alterna o perfil de energia | SUPER+CTRL+P | `powerprofilesctl` |
 | Atividade | — | — | SUPER+SHIFT+T | `btop` |
+| Relógio | `HH:MM`, tooltip `dd-mm-YYYY` | clique esquerdo: data `dd-mm-yy`; direito: calendário (←/→ mês, `t` hoje) | — | `cal`, `rofi` |
 
 Quando a bateria chega a 10% descarregando, aparece um aviso (`bateria-baixa`).
 
@@ -264,20 +269,42 @@ seu `config.fish`.
 - fzf: CTRL+R histórico, CTRL+T arquivos, ALT+C entrar numa pasta
 - Prompt: starship, com a config em `config/starship/starship.toml`
 
-## VPN (Fortinet + WARP)
+## VPN Fortinet
 
-O módulo `custom/vpn` da waybar mostra o estado da VPN ativa (verde conectada, cinza desconectada).
-Clique abre um seletor no rofi para escolher **Fortinet VPN** ou **Cloudflare WARP**; selecionar a
-ativa desconecta, selecionar a outra troca (as duas não ficam ligadas ao mesmo tempo). Clique
-direito mostra o log/status da VPN ativa.
+O módulo `custom/vpn` da waybar mostra o estado da VPN (verde conectada, cinza desconectada). Clique
+conecta ou desconecta (pede a senha no rofi) e clique direito mostra o log do `openfortivpn`.
 
-- **Fortinet** (`openfortivpn`): pede a senha no rofi. O perfil fica em `/etc/openfortivpn/config`,
-  **sem a senha**. `system/vpn/vpn-fortinet` é um ajudante root instalado pelo `install.sh` em
-  `/usr/local/lib/dotfiles/vpn-fortinet` (senha pela entrada padrão, nunca por argumento/arquivo) e
-  `system/vpn/sudoers` libera sem senha só `vpn-fortinet conectar|desconectar`
-  (`/etc/sudoers.d/dotfiles-vpn`, validado com `visudo -c`).
-- **WARP** (`warp-cli`, cloudflare-warp-bin): conecta/desconecta no usuário, sem sudo. Precisa do
-  serviço `warp-svc` ativo e do registro já feito (`warp-cli registration ...`).
+- O perfil (gateway, usuário, certificado) fica em `/etc/openfortivpn/config`, **sem a senha**.
+- `system/vpn/vpn-fortinet` é um ajudante root, instalado pelo `install.sh` em
+  `/usr/local/lib/dotfiles/vpn-fortinet`. A senha entra pela entrada padrão, nunca por argumento
+  nem arquivo.
+- `system/vpn/sudoers` libera sem senha só `vpn-fortinet conectar` e `vpn-fortinet desconectar`
+  (`/etc/sudoers.d/dotfiles-vpn`, validado com `visudo -c` antes de instalar).
+
+## Utilidades (limpeza do sistema)
+
+O módulo `custom/utilidades` (󰃢) da waybar mantém o sistema limpo:
+- **Clique esquerdo:** limpeza completa segura — caches conhecidos do usuário (`~/.cache`),
+  lixeira (`gio trash --empty`), logs do usuário, cache de pacotes não instalados do `pacman`
+  (`pacman -Sc`, nunca `-Scc`), Flatpaks não usados, logs do sistema (`journalctl --vacuum-size=200M`)
+  e `fstrim` no SSD. As partes root pedem a senha uma vez via `pkexec` (agente polkit), sem regra
+  de sudo sem senha. Ao final, uma notificação mostra o espaço liberado e o log fica em
+  `~/.local/state/utilidades/ultimo.log`.
+- **Clique direito:** menu rofi para executar só uma etapa (inclusive o cache de build do
+  yay/paru e `drop_caches` para liberar a page cache da RAM, ambos sob demanda), ver o último
+  relatório ou abrir o `btop` (`tui atividade`) para inspecionar processos e atividades em
+  segundo plano.
+
+Nada é apagado de pastas de documentos e não há `rm -rf` em caminhos arbitrários: só caches
+conhecidos, lixeira e logs antigos. Não se mata processo em segundo plano automaticamente nem se
+faz `swapoff` (o swap é zram). O ajudante root é `system/utilidades/limpeza-sistema`, instalado em
+`/usr/local/lib/dotfiles/limpeza-sistema` pelo `~/dotfiles/install.sh --utilidades`.
+
+```sh
+~/dotfiles/install.sh --utilidades   # instala o ajudante root e o link de bin/utilidades
+utilidades menu                      # abre o mesmo menu do clique direito
+utilidades relatorio                 # mostra o tamanho de caches, lixeira, logs e RAM
+```
 
 ## LibreWolf
 

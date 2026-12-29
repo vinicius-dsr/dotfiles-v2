@@ -1,0 +1,43 @@
+#!/bin/bash
+# Ajudante root das utilidades da waybar. Instalado pelo install.sh em
+# /usr/local/lib/dotfiles/limpeza-sistema (root, só leitura) e chamado via pkexec:
+# a senha de administrador é pedida pelo agente polkit, sem regra de sudo sem senha.
+# Só faz limpeza de caches/logs e TRIM; nunca remove dados do usuário nem pacotes instalados.
+set -euo pipefail
+export PATH=/usr/bin:/usr/sbin
+
+[ "$(id -u)" -eq 0 ] || { echo "Rode via pkexec." >&2; exit 1; }
+
+pacman_limpar() {
+  # -Sc: apaga só os pacotes que não estão mais instalados (mantém a versão instalada
+  # no cache para permitir downgrade). Nunca usar -Scc aqui.
+  pacman -Sc --noconfirm
+}
+flatpak_limpar() { flatpak uninstall --unused -y; }
+logs_limpar()    { journalctl --vacuum-size=200M; }
+trim_limpar()    { fstrim -av; }
+ram_limpar() {
+  # Page cache/buffers: o kernel já libera sob pressão; só sob demanda, com sync antes.
+  sync
+  printf '3\n' > /proc/sys/vm/drop_caches
+  echo "Page cache liberada"
+}
+
+case "${1:-}" in
+  completa)
+    # Uma única autenticação pkexec para todas as etapas root.
+    pacman_limpar
+    flatpak_limpar
+    logs_limpar
+    trim_limpar
+    ;;
+  pacman)  pacman_limpar ;;
+  flatpak) flatpak_limpar ;;
+  logs)    logs_limpar ;;
+  trim)    trim_limpar ;;
+  ram)     ram_limpar ;;
+  *)
+    echo "Uso: limpeza-sistema completa|pacman|flatpak|logs|trim|ram" >&2
+    exit 2
+    ;;
+esac
