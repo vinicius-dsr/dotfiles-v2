@@ -48,7 +48,7 @@ button:hover {
 #custom-sep,
 #battery,
 #cpu,
-#temperature,
+#custom-temperatura,
 #memory,
 #disk,
 #network,
@@ -60,7 +60,7 @@ button:hover {
 }
 
 /* Grupos mais juntos: CPU/RAM/disco e bateria/relógio */
-#cpu, #temperature, #memory, #disk, #battery, #clock, #custom-sep {
+#cpu, #custom-temperatura, #memory, #disk, #battery, #clock, #custom-sep {
     padding: 0 4px;
 }
 
@@ -108,12 +108,16 @@ button:hover {
     border-bottom: 0px solid @grn;
 }
 
-#temperature {
+#custom-temperatura {
     color: @cyn;
     border-bottom: 0px solid @cyn;
 }
 
-#temperature.critical {
+#custom-temperatura.warning {
+    color: @ylw;
+}
+
+#custom-temperatura.critical {
     color: @red;
 }
 

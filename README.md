@@ -122,6 +122,7 @@ editar no Gradia (cortar, setas, texto, desfoque, fundo).
 | `bin/suspender-na-bateria` | Usado pelo hypridle: suspende só na bateria, nunca na tomada |
 | `bin/vpn`, `system/vpn/` | VPN Fortinet na waybar (veja a seção abaixo) |
 | `bin/utilidades`, `system/utilidades/` | Limpeza de caches, lixeira, logs, RAM e atividades (veja a seção abaixo) |
+| `bin/temperatura` | Módulo `custom/temperatura` da waybar (CPU, com mín/média/máx desde o boot no tooltip) |
 | `bin/bluetooth-status` | Módulo `custom/bluetooth` da waybar (ícone, fone e bateria) |
 | `shell/` | Extras do fish e prompt starship (veja a seção Shell) |
 | `extras/userChrome.css` | Visual do LibreWolf (veja a seção abaixo) |
@@ -191,7 +192,10 @@ flutuante no centro, e o mesmo atalho fecha.
 | Brilho | % (rolar ajusta) | — | teclas de brilho | `brightnessctl` |
 | Bateria | %, cor por nível, tempo no tooltip | alterna o perfil de energia | SUPER+CTRL+P | `powerprofilesctl` |
 | Atividade | — | — | SUPER+SHIFT+T | `btop` |
-| Temperatura | `Temp: 63°C` (pacote da CPU, ao lado de CPU/RAM/disco); vermelho a partir de 85 °C | — | — | `coretemp` (hwmon) |
+| CPU | `󰻠 12%`; passar o mouse: uso por thread, frequência (mín/média/máx) e carga | — | — | — |
+| Temperatura | `󰔏 63°C` (pacote da CPU); amarelo a partir de 75 °C e vermelho a partir de 85 °C; passar o mouse: agora, mínima, média e máxima desde o boot, núcleos, NVMe e Wi-Fi | — | — | `bin/temperatura` (`coretemp`) |
+| RAM | `󰍛 28%`; passar o mouse: em uso, disponível, total e swap | — | — | — |
+| Disco | `󰋊 39%`; passar o mouse: em uso, livre e total de `/` | — | — | — |
 | Relógio | `HH:MM`, tooltip `dd-mm-YYYY` | clique esquerdo: data `dd-mm-yy`; direito: calendário | — | `lvsk-calendar`, `foot` |
 
 Quando a bateria chega a 10% descarregando, aparece um aviso (`bateria-baixa`).

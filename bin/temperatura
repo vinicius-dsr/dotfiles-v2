@@ -1,0 +1,56 @@
+#!/bin/bash
+# Módulo custom/temperatura da waybar: temperatura do pacote da CPU (coretemp) e, no tooltip,
+# mínima, média e máxima desde o boot, além dos núcleos, NVMe e Wi-Fi.
+# As estatísticas ficam em $XDG_RUNTIME_DIR (tmpfs): zeram sozinhas a cada boot.
+set -euo pipefail
+
+aviso=75     # °C: amarelo
+critico=85   # °C: vermelho
+estado="${XDG_RUNTIME_DIR:-/tmp}/temperatura-stats"
+
+# hwmon pelo nome (o número hwmonN muda entre boots).
+hwmon() {
+  local h
+  for h in /sys/class/hwmon/hwmon*; do
+    [ "$(cat "$h/name" 2>/dev/null)" = "$1" ] && { echo "$h"; return 0; }
+  done
+  return 1
+}
+lido() { [ -r "$1" ] && echo $(( $(cat "$1") / 1000 )) || true; }
+
+cpu_hw="$(hwmon coretemp)" || { jq -nc '{text:"󰔏 --", tooltip:"coretemp não encontrado", class:"off"}'; exit 0; }
+atual=$(lido "$cpu_hw/temp1_input")
+
+# n soma min max desde(epoch)
+agora=$(date +%s)
+n=0 soma=0 min=$atual max=$atual desde=$agora
+[ -r "$estado" ] && read -r n soma min max desde < "$estado" || true
+n=$((n + 1)); soma=$((soma + atual))
+[ "$atual" -lt "$min" ] && min=$atual
+[ "$atual" -gt "$max" ] && max=$atual
+printf '%s %s %s %s %s\n' "$n" "$soma" "$min" "$max" "$desde" > "$estado"
+media=$(( (soma + n / 2) / n ))
+
+nucleos=""
+for l in "$cpu_hw"/temp*_label; do
+  rotulo="$(cat "$l")"
+  case "$rotulo" in
+    Core*) nucleos+=$(printf '\nNúcleo %s  %s°C' "${rotulo#Core }" "$(lido "${l%_label}_input")") ;;
+  esac
+done
+alto=$(lido "$cpu_hw/temp1_max")
+
+extras=""
+if h="$(hwmon nvme)"; then extras+=$(printf '\nNVMe  %s°C' "$(lido "$h/temp1_input")"); fi
+if h="$(hwmon iwlwifi_1)"; then extras+=$(printf '\nWi-Fi  %s°C' "$(lido "$h/temp1_input")"); fi
+
+tooltip="$(printf 'CPU (pacote)\nAgora    %s°C\nMínima   %s°C\nMédia    %s°C\nMáxima   %s°C\n(desde %s)\n%s%s%s' \
+  "$atual" "$min" "$media" "$max" "$(date -d "@$desde" +%H:%M)" \
+  "$nucleos" "${alto:+$(printf '\nLimite alto  %s°C' "$alto")}" "$extras")"
+
+classe=normal
+[ "$atual" -ge "$aviso" ] && classe=warning
+[ "$atual" -ge "$critico" ] && classe=critical
+
+jq -nc --arg text "󰔏 ${atual}°C" --arg tooltip "$tooltip" --arg class "$classe" \
+  '{text:$text, tooltip:$tooltip, class:$class}'

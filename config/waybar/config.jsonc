@@ -23,7 +23,7 @@
         "idle_inhibitor",
         "custom/sep",
         "cpu",
-        "temperature",
+        "custom/temperatura",
         "memory",
         "disk",
         "custom/sep",
@@ -113,31 +113,29 @@
     },
 
     "cpu": {
-        "format": "CPU: {usage}%",
-        "tooltip": false
+        "interval": 2,
+        "format": "󰻠 {usage}%",
+        "tooltip-format": "CPU · i3-10110U (2 núcleos, 4 threads)\nUso total  {usage}%\n\nThread 0  {usage0}%\nThread 1  {usage1}%\nThread 2  {usage2}%\nThread 3  {usage3}%\n\nFrequência  {avg_frequency} GHz\n(mín {min_frequency} · máx {max_frequency} GHz)\n\nCarga  {load1} · {load5} · {load15}\n(1 · 5 · 15 min)"
     },
 
-    "temperature": {
-        // Pacote da CPU (coretemp). Caminho estável: o número do hwmonN muda entre boots.
-        "hwmon-path-abs": "/sys/devices/platform/coretemp.0/hwmon",
-        "input-filename": "temp1_input",
-        "critical-threshold": 85,
-        "interval": 5,
-        "format": "Temp: {temperatureC}°C",
-        "format-critical": "Temp: {temperatureC}°C",
-        "tooltip": false
+    "custom/temperatura": {
+        // Pacote da CPU (coretemp); tooltip com mínima/média/máxima desde o boot (bin/temperatura).
+        "exec": "temperatura",
+        "return-type": "json",
+        "interval": 5
     },
 
     "memory": {
-        "format": "Ram: {percentage}%",
-        "tooltip-format": "{used:0.1f} de {total:0.1f} GiB em uso"
+        "interval": 5,
+        "format": "󰍛 {percentage}%",
+        "tooltip-format": "Memória RAM\nEm uso  {used:0.1f} GiB ({percentage}%)\nDisponível  {avail:0.1f} GiB\nTotal  {total:0.1f} GiB\n\nSwap  {swapUsed:0.1f} de {swapTotal:0.1f} GiB ({swapPercentage}%)"
     },
 
     "disk": {
         "interval": 30,
         "path": "/",
-        "format": "Disk: {percentage_used}%",
-        "tooltip-format": "{used} de {total} em uso ({free} livres)"
+        "format": "󰋊 {percentage_used}%",
+        "tooltip-format": "Disco · {path}\nEm uso  {used} ({percentage_used}%)\nLivre  {free} ({percentage_free}%)\nTotal  {total}"
     },
 
     "battery": {
