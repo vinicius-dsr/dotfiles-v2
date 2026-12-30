@@ -92,9 +92,10 @@ if [ -n "${WAYLAND_DISPLAY:-}" ]; then
   gsettings set org.gnome.desktop.interface gtk-theme '' 2>/dev/null || true
   gsettings set org.gnome.desktop.interface gtk-theme "adw-gtk3-$mode" 2>/dev/null || true
   gsettings set org.gnome.desktop.interface color-scheme "prefer-$mode" 2>/dev/null || true
-  cursor "$mode" 2>/dev/null || true                     # cursor Bibata Aurora segue dark/light
-  swaync-client -rs -sw 2>/dev/null || true              # notificações: recarrega o CSS
   [ -z "$icons" ] || gsettings set org.gnome.desktop.interface icon-theme "$icons" 2>/dev/null || true
+  # cursor Bibata Aurora segue dark/light; com timeout para nunca bloquear o resto
+  timeout 30 cursor "$mode" >/dev/null 2>&1 || true
+  swaync-client -rs -sw 2>/dev/null || true              # notificações: recarrega o CSS
   if pkill -x swayosd-server; then                       # pop-ups: recarrega as cores
     setsid -f swayosd-server >/dev/null 2>&1
   fi

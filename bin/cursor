@@ -65,9 +65,9 @@ Comment=Bibata Aurora 1.2 convertido de .ani/.cur (Windows) para Xcursor
 EOF
 
   if [ "$root" -eq 1 ]; then
-    sudo install -d -m755 "$alvo/$variante"
-    sudo cp -a "$tmp/." "$alvo/$variante/"
-    sudo chmod -R a+rX "$alvo/$variante"
+    sudo -n install -d -m755 "$alvo/$variante"
+    sudo -n cp -a "$tmp/." "$alvo/$variante/"
+    sudo -n chmod -R a+rX "$alvo/$variante"
   else
     mkdir -p "$alvo/$variante"
     cp -a "$tmp/." "$alvo/$variante/"
@@ -83,8 +83,9 @@ Inherits=$variante
 "
 mkdir -p "$HOME/.icons/default"
 printf '%s' "$indice" > "$HOME/.icons/default/index.theme"
-if [ "$root" -eq 1 ]; then
-  printf '%s' "$indice" | sudo tee /usr/share/icons/default/index.theme >/dev/null 2>&1 || true
+# sudo -n: nunca pede senha (pelo atalho do Hyprland o prompt ia para o tty1 e travava o `wallpaper`).
+if [ "$root" -eq 1 ] && sudo -n true 2>/dev/null; then
+  printf '%s' "$indice" | sudo -n tee /usr/share/icons/default/index.theme >/dev/null 2>&1 || true
 fi
 
 # GTK 3/4 (settings.ini é symlink para o repo: edita o arquivo real para não quebrar o link).
