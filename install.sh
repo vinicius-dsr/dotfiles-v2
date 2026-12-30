@@ -176,26 +176,37 @@ instalar_login() {
   sudo install -d -m755 /etc/greetd
   sudo install -m644 "$DOTFILES"/system/greetd/{regreet.toml,regreet.css} /etc/greetd/
 
-  # hyprlogin não está nos repositórios oficiais: compila do PKGBUILD local (patch
-  # de compatibilidade com hyprgraphics 0.8.0; o binário do AUR quebra após update).
+  # hyprlogin não está nos repositórios oficiais: compila do PKGBUILD local (patch de
+  # compatibilidade com hyprgraphics >= 0.8). Como é compilado aqui, quebra quando as libs do
+  # Hyprland mudam de versão; o hook do pacman + hyprlogin-rebuild.service recompilam sozinhos
+  # (depois do update e, se ainda estiver quebrado, no boot antes do greetd).
+  local d=/usr/local/lib/dotfiles
+  sudo install -D -o root -g root -m755 "$DOTFILES/system/hyprlogin/hyprlogin-rebuild" "$d/hyprlogin-rebuild"
+  sudo install -d -m755 "$d/hyprlogin"
+  sudo install -m644 "$DOTFILES"/system/hyprlogin/{PKGBUILD,*.patch} "$d/hyprlogin/"
+  tmp="$(mktemp)"
+  sed "s/@USUARIO@/$USER/" "$DOTFILES/system/hyprlogin/hyprlogin-rebuild.service" > "$tmp"
+  sudo install -m644 "$tmp" /etc/systemd/system/hyprlogin-rebuild.service
+  rm -f "$tmp"
+  sudo install -D -m644 "$DOTFILES/system/hyprlogin/hyprlogin-rebuild.hook" /etc/pacman.d/hooks/hyprlogin-rebuild.hook
+  sudo systemctl daemon-reload
+  sudo systemctl enable hyprlogin-rebuild.service >/dev/null 2>&1 || warn "Não consegui ativar o hyprlogin-rebuild"
+
   hlpkg="$(. "$DOTFILES/system/hyprlogin/PKGBUILD" && echo "$pkgname $pkgver-$pkgrel")"
-  if [ "$(pacman -Q hyprlogin 2>/dev/null)" != "$hlpkg" ] || ldd /usr/bin/hyprlogin 2>/dev/null | grep -q "not found"; then
-    if ldd /usr/bin/hyprlogin 2>/dev/null | grep -q "not found"; then
-      warn "hyprlogin quebrado por atualização de biblioteca; recompilando"
-    fi
-    info "Compilando o hyprlogin (patch hyprgraphics 0.8.0)"
-    tmp="$(mktemp -d)"
-    cp "$DOTFILES"/system/hyprlogin/{PKGBUILD,hyprlogin-hyprgraphics-0.8.patch} "$tmp/"
-    if (cd "$tmp" && PKGDEST="$tmp" makepkg -s --noconfirm) &&
-       sudo pacman -U --noconfirm "$tmp"/hyprlogin-*.pkg.tar.*; then
-      :
-    else
+  if [ "$(pacman -Q hyprlogin 2>/dev/null)" != "$hlpkg" ] || ! [ -x /usr/bin/hyprlogin ] ||
+     ldd /usr/bin/hyprlogin 2>/dev/null | grep -q "not found"; then
+    info "Compilando o hyprlogin"
+    # Dependências de compilação (o rebuild automático roda sem -s).
+    sudo pacman -S --needed --noconfirm --asdeps cmake hyprwayland-scanner libdrm pango pkgconf wayland-protocols \
+      cairo greetd hyprgraphics hyprlang hyprutils libxkbcommon wayland ||
+      warn "Não consegui instalar as dependências do hyprlogin"
+    sudo "$d/hyprlogin-rebuild" "$USER" --forcar ||
       warn "Não consegui compilar o hyprlogin; mantendo a versão atual (se houver)"
-    fi
-    rm -rf "$tmp"
   fi
 
-  if command -v hyprlogin >/dev/null; then
+  # Só aponta o greetd para o hyprlogin se o binário existir E carregar (sem .so faltando);
+  # um binário quebrado aqui é exatamente o que deixa o boot com a tela preta.
+  if [ -x /usr/bin/hyprlogin ] && ! ldd /usr/bin/hyprlogin 2>/dev/null | grep -q "not found"; then
     sudo install -d -m755 /etc/hyprlogin
     # Cache do "lembrar usuário/sessão" (tmpfiles do pacote; fallback caso não exista).
     sudo systemd-tmpfiles --create hyprlogin.conf >/dev/null 2>&1 ||
@@ -230,7 +241,9 @@ instalar_login() {
       echo
       cat "$DOTFILES/config/hypr/input.lua"
       echo
-      echo 'hl.on("hyprland.start", function() hl.exec_cmd("hyprlogin") end)'
+      # Se o hyprlogin não abrir (ex.: lib atualizada e ainda não recompilado), cai no ReGreet
+      # em vez de deixar o Hyprland do greeter com a tela vazia.
+      echo 'hl.on("hyprland.start", function() hl.exec_cmd("hyprlogin || regreet") end)'
     } > "$lua"
 
     # Backup do que for diferente antes de sobrescrever.

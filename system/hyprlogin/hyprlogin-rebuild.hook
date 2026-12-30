@@ -1,0 +1,15 @@
+# Instalado pelo install.sh. O hyprlogin é compilado localmente e quebra (biblioteca .so
+# faltando) quando as libs do Hyprland mudam de versão, deixando o boot sem tela de login.
+# Marca a pendência e recompila em segundo plano (o serviço espera o pacman soltar o banco).
+[Trigger]
+Operation = Upgrade
+Type = Package
+Target = hyprgraphics
+Target = hyprutils
+Target = hyprlang
+Target = hyprtoolkit
+
+[Action]
+Description = Recompilando o hyprlogin para as novas bibliotecas do Hyprland (em segundo plano)...
+When = PostTransaction
+Exec = /usr/bin/sh -c 'mkdir -p /var/lib/dotfiles && touch /var/lib/dotfiles/hyprlogin-rebuild-pendente && systemctl start --no-block hyprlogin-rebuild.service'

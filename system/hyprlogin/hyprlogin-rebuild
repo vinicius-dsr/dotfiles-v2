@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+# Recompila e reinstala o hyprlogin a partir do PKGBUILD local (instalado pelo install.sh).
+# Roda como root pelo hyprlogin-rebuild.service. O makepkg não roda como root, então a
+# compilação é feita como USUARIO.
+#
+# Recompila quando:
+#   - o hook do pacman marcou pendência (hyprgraphics/hyprutils/hyprlang/hyprtoolkit mudaram), ou
+#   - o binário atual tem biblioteca faltando (ldd), ex.: no boot após um update sem o hook.
+# A pendência só é apagada com sucesso, então uma falha é tentada de novo no próximo boot.
+#
+# Uso: hyprlogin-rebuild USUARIO [--forcar]
+set -euo pipefail
+
+usuario="${1:?uso: hyprlogin-rebuild USUARIO [--forcar]}"
+src=/usr/local/lib/dotfiles/hyprlogin
+pendente=/var/lib/dotfiles/hyprlogin-rebuild-pendente
+srcdest=/var/cache/hyprlogin-rebuild   # cache do tarball: recompila sem rede
+lock=/var/lib/pacman/db.lck
+
+[ "$(id -u)" -eq 0 ] || { echo "precisa rodar como root" >&2; exit 1; }
+
+quebrado() { [ ! -x /usr/bin/hyprlogin ] || ldd /usr/bin/hyprlogin 2>/dev/null | grep -q "not found"; }
+
+if [ "${2:-}" != "--forcar" ] && [ ! -e "$pendente" ] && ! quebrado; then
+  echo "hyprlogin está íntegro; nada a fazer"
+  exit 0
+fi
+
+# Disparado de dentro de uma transação: espera o pacman soltar o banco antes do `pacman -U`.
+for _ in $(seq 600); do
+  [ -e "$lock" ] || break
+  sleep 1
+done
+[ ! -e "$lock" ] || { echo "pacman continua travado ($lock); desisto" >&2; exit 1; }
+
+install -d -o "$usuario" -m755 "$srcdest"
+tmp="$(runuser -u "$usuario" -- mktemp -d -t hyprlogin-rebuild.XXXXXX)"
+trap 'rm -rf "$tmp"' EXIT
+install -o "$usuario" -m644 "$src"/PKGBUILD "$src"/*.patch "$tmp"/
+
+echo "Compilando o hyprlogin como $usuario em $tmp"
+# Sem -s: as dependências já estão instaladas (instalar exigiria sudo interativo).
+(cd "$tmp" && runuser -u "$usuario" -- env PKGDEST="$tmp" SRCDEST="$srcdest" makepkg -f --noconfirm)
+
+pacman -U --noconfirm "$tmp"/hyprlogin-*.pkg.tar.*
+
+if quebrado; then
+  echo "hyprlogin reinstalado, mas ainda quebrado:" >&2
+  ldd /usr/bin/hyprlogin | grep "not found" >&2 || true
+  exit 1
+fi
+rm -f "$pendente"
+echo "hyprlogin recompilado e instalado"

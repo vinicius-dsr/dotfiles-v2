@@ -1,0 +1,14 @@
+# Instalado pelo install.sh (@USUARIO@ é trocado pelo usuário que compila).
+# Disparado pelo hook do pacman. Também roda no boot, antes do greetd: sem pendência e com o
+# binário íntegro sai na hora; senão recompila (o tarball fica em cache, sem precisar de rede).
+[Unit]
+Description=Recompila o hyprlogin após atualização das bibliotecas do Hyprland
+Before=greetd.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/lib/dotfiles/hyprlogin-rebuild @USUARIO@
+TimeoutStartSec=15min
+
+[Install]
+WantedBy=greetd.service
