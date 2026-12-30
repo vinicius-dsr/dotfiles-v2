@@ -17,52 +17,52 @@ c.tab_text_inactive = c.tab_text_inactive or "rgba(ffffff90)"
 
 -- Refer to https://wiki.hypr.land/Configuring/Basics/Variables/
 hl.config({
-	general = {
-		gaps_in = 4,
-		gaps_out = 6,
+  general = {
+    gaps_in = 4,
+    gaps_out = 6,
 
-		border_size = 2,
+    border_size = 2,
 
-		col = {
-			active_border = { colors = { c.active_border, c.active_border_2 }, angle = 45 },
-			inactive_border = c.inactive_border,
-		},
+    col = {
+      active_border = { colors = { c.active_border, c.active_border_2 }, angle = 45 },
+      inactive_border = c.inactive_border,
+    },
 
-		-- Set to true to enable resizing windows by clicking and dragging on borders and gaps
-		resize_on_border = false,
+    -- Set to true to enable resizing windows by clicking and dragging on borders and gaps
+    resize_on_border = false,
 
-		-- Please see https://wiki.hypr.land/Configuring/Advanced-and-Cool/Tearing/ before you turn this on
-		allow_tearing = false,
+    -- Please see https://wiki.hypr.land/Configuring/Advanced-and-Cool/Tearing/ before you turn this on
+    allow_tearing = false,
 
-		layout = "dwindle",
-	},
+    layout = "dwindle",
+  },
 
-	decoration = {
-		rounding = 0,
-		rounding_power = 0,
+  decoration = {
+    rounding = 0,
+    rounding_power = 2,
 
-		-- Change transparency of focused and unfocused windows
-		active_opacity = 1.0,
-		inactive_opacity = 1.0,
+    -- Change transparency of focused and unfocused windows
+    active_opacity = 1.0,
+    inactive_opacity = 1.0,
 
-		shadow = {
-			enabled = true,
-			range = 12,
-			render_power = 10,
-			color = 0xee1a1a1a,
-		},
+    shadow = {
+      enabled = true,
+      range = 12,
+      render_power = 3,
+      color = 0xee1a1a1a,
+    },
 
-		blur = {
-			enabled = true,
-			size = 6,
-			passes = 2,
-			vibrancy = 0.1696,
-		},
-	},
+    blur = {
+      enabled = true,
+      size = 6,
+      passes = 2,
+      vibrancy = 0.1696,
+    },
+  },
 
-	animations = {
-		enabled = true,
-	},
+  animations = {
+    enabled = true,
+  },
 })
 
 -- Default curves and animations, see https://wiki.hypr.land/Configuring/Advanced-and-Cool/Animations/
@@ -111,63 +111,63 @@ hl.animation({ leaf = "fade", enabled = true, speed = 4, bezier = "smooth" })
 
 -- See https://wiki.hypr.land/Configuring/Layouts/Dwindle-Layout/ for more
 hl.config({
-	dwindle = {
-		preserve_split = true, -- You probably want this
-	},
+  dwindle = {
+    preserve_split = true, -- You probably want this
+  },
 })
 
 -- See https://wiki.hypr.land/Configuring/Layouts/Master-Layout/ for more
 hl.config({
-	master = {
-		new_status = "master",
-	},
+  master = {
+    new_status = "master",
+  },
 })
 
 -- See https://wiki.hypr.land/Configuring/Layouts/Scrolling-Layout/ for more
 hl.config({
-	scrolling = {
-		fullscreen_on_one_column = true,
-	},
+  scrolling = {
+    fullscreen_on_one_column = true,
+  },
 })
 
 -- Wi-Fi / Bluetooth / Áudio / btop abertos pelo script `tui`: flutuantes e centralizados.
 hl.window_rule({
-	name = "tui-flutuante",
-	match = { class = "^tui-.*$" },
-	float = true,
-	center = true,
-	size = { 900, 600 },
+  name = "tui-flutuante",
+  match = { class = "^tui-.*$" },
+  float = true,
+  center = true,
+  size = { 900, 600 },
 })
 
 -- Abas dos grupos (SUPER+G): visual do Omarchy, com as cores do wallpaper.
 hl.config({
-	group = {
-		col = {
-			border_active = { colors = { c.active_border, c.active_border_2 }, angle = 45 },
-			border_inactive = c.inactive_border,
-		},
+  group = {
+    col = {
+      border_active = { colors = { c.active_border, c.active_border_2 }, angle = 45 },
+      border_inactive = c.inactive_border,
+    },
 
-		groupbar = {
-			font_size = 12,
-			font_family = "JetBrainsMono Nerd Font",
-			font_weight_active = "ultraheavy",
-			font_weight_inactive = "normal",
-			indicator_height = 1,
-			indicator_gap = 5,
-			height = 22,
-			gaps_in = 5,
-			gaps_out = 0,
-			text_color = c.tab_text,
-			text_color_inactive = c.tab_text_inactive,
-			col = {
-				active = c.tab_active,
-				inactive = c.tab_inactive,
-			},
-			gradients = true,
-			gradient_rounding = 0,
-			gradient_round_only_edges = false,
-		},
-	},
+    groupbar = {
+      font_size = 12,
+      font_family = "JetBrainsMono Nerd Font",
+      font_weight_active = "ultraheavy",
+      font_weight_inactive = "normal",
+      indicator_height = 1,
+      indicator_gap = 5,
+      height = 22,
+      gaps_in = 5,
+      gaps_out = 0,
+      text_color = c.tab_text,
+      text_color_inactive = c.tab_text_inactive,
+      col = {
+        active = c.tab_active,
+        inactive = c.tab_inactive,
+      },
+      gradients = true,
+      gradient_rounding = 0,
+      gradient_round_only_edges = false,
+    },
+  },
 })
 
 ----------------
@@ -175,10 +175,10 @@ hl.config({
 ----------------
 
 hl.config({
-	misc = {
-		force_default_wallpaper = -1, -- Set to 0 or 1 to disable the anime mascot wallpapers
-		disable_hyprland_logo = false, -- If true disables the random hyprland logo / anime girl background. :(
-	},
+  misc = {
+    force_default_wallpaper = -1,  -- Set to 0 or 1 to disable the anime mascot wallpapers
+    disable_hyprland_logo = false, -- If true disables the random hyprland logo / anime girl background. :(
+  },
 })
 
 
@@ -192,27 +192,27 @@ hl.config({
 -- Example window rules that are useful
 
 local suppressMaximizeRule = hl.window_rule({
-	-- Ignore maximize requests from all apps. You'll probably like this.
-	name = "suppress-maximize-events",
-	match = { class = ".*" },
+  -- Ignore maximize requests from all apps. You'll probably like this.
+  name = "suppress-maximize-events",
+  match = { class = ".*" },
 
-	suppress_event = "maximize",
+  suppress_event = "maximize",
 })
 -- suppressMaximizeRule:set_enabled(false)
 
 hl.window_rule({
-	-- Fix some dragging issues with XWayland
-	name = "fix-xwayland-drags",
-	match = {
-		class = "^$",
-		title = "^$",
-		xwayland = true,
-		float = true,
-		fullscreen = false,
-		pin = false,
-	},
+  -- Fix some dragging issues with XWayland
+  name = "fix-xwayland-drags",
+  match = {
+    class = "^$",
+    title = "^$",
+    xwayland = true,
+    float = true,
+    fullscreen = false,
+    pin = false,
+  },
 
-	no_focus = true,
+  no_focus = true,
 })
 
 -- Waybar translúcida: desfoca o wallpaper atrás da barra.
@@ -239,14 +239,6 @@ hl.layer_rule({
   ignore_alpha = 0.1,
 })
 
--- Popups do swaync translúcidos, no mesmo estilo da barra.
-hl.layer_rule({
-  name = "swaync-popup-blur",
-  match = { namespace = "^swaync-notification-window$" },
-  blur = true,
-  ignore_alpha = 0.1,
-})
-
 -- slurp: sem fade-out, o overlay some na hora e não entra na captura do grim.
 hl.layer_rule({
   name = "selecao-sem-animacao",
@@ -264,10 +256,9 @@ hl.layer_rule({
 
 -- Hyprland-run windowrule
 hl.window_rule({
-	name = "move-hyprland-run",
-	match = { class = "hyprland-run" },
+  name = "move-hyprland-run",
+  match = { class = "hyprland-run" },
 
-	move = "20 monitor_h-120",
-	float = true,
+  move = "20 monitor_h-120",
+  float = true,
 })
-
