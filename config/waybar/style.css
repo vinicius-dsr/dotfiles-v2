@@ -113,12 +113,15 @@ button:hover {
     border-bottom: 0px solid @cyn;
 }
 
-#custom-temperatura.warning {
-    color: @ylw;
+/* Consumo alto: aviso = salmão (@red do tema), crítico = vermelho forte e negrito.
+   O vermelho forte é fixo (não vem do wallpaper) para o alerta ser sempre inconfundível. */
+#cpu.warning, #memory.warning, #disk.warning, #custom-temperatura.warning {
+    color: @red;
 }
 
-#custom-temperatura.critical {
-    color: @red;
+#cpu.critical, #memory.critical, #disk.critical, #custom-temperatura.critical {
+    color: #ff5449;
+    font-weight: bold;
 }
 
 #network {

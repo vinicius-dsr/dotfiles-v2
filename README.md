@@ -192,10 +192,10 @@ flutuante no centro, e o mesmo atalho fecha.
 | Brilho | % (rolar ajusta) | — | teclas de brilho | `brightnessctl` |
 | Bateria | %, cor por nível, tempo no tooltip | alterna o perfil de energia | SUPER+CTRL+P | `powerprofilesctl` |
 | Atividade | — | — | SUPER+SHIFT+T | `btop` |
-| CPU | `󰻠 12%`; passar o mouse: uso por thread, frequência (mín/média/máx) e carga | — | — | — |
-| Temperatura | `󰔏 63°C` (pacote da CPU); amarelo a partir de 75 °C e vermelho a partir de 85 °C; passar o mouse: agora, mínima, média e máxima desde o boot, núcleos, NVMe e Wi-Fi | — | — | `bin/temperatura` (`coretemp`) |
-| RAM | `󰍛 28%`; passar o mouse: em uso, disponível, total e swap | — | — | — |
-| Disco | `󰋊 39%`; passar o mouse: em uso, livre e total de `/` | — | — | — |
+| CPU | `󰻠 12%`; passar o mouse: uso por thread, frequência (mín/média/máx) e carga; salmão a partir de 70%, vermelho forte a partir de 90% | — | — | — |
+| Temperatura | `󰔏 63°C` (pacote da CPU); salmão a partir de 75 °C e vermelho forte a partir de 85 °C; passar o mouse: agora, mínima, média e máxima desde o boot, núcleos, NVMe e Wi-Fi | — | — | `bin/temperatura` (`coretemp`) |
+| RAM | `󰍛 28%`; passar o mouse: em uso, disponível, total e swap; salmão a partir de 75%, vermelho forte a partir de 90% | — | — | — |
+| Disco | `󰋊 39%`; passar o mouse: em uso, livre e total de `/`; salmão a partir de 80%, vermelho forte a partir de 90% | — | — | — |
 | Relógio | `HH:MM`, tooltip `dd-mm-YYYY` | clique esquerdo: data `dd-mm-yy`; direito: calendário | — | `lvsk-calendar`, `foot` |
 
 Quando a bateria chega a 10% descarregando, aparece um aviso (`bateria-baixa`).
