@@ -191,6 +191,7 @@ flutuante no centro, e o mesmo atalho fecha.
 | Brilho | % (rolar ajusta) | — | teclas de brilho | `brightnessctl` |
 | Bateria | %, cor por nível, tempo no tooltip | alterna o perfil de energia | SUPER+CTRL+P | `powerprofilesctl` |
 | Atividade | — | — | SUPER+SHIFT+T | `btop` |
+| Temperatura | `Temp: 63°C` (pacote da CPU, ao lado de CPU/RAM/disco); vermelho a partir de 85 °C | — | — | `coretemp` (hwmon) |
 | Relógio | `HH:MM`, tooltip `dd-mm-YYYY` | clique esquerdo: data `dd-mm-yy`; direito: calendário | — | `lvsk-calendar`, `foot` |
 
 Quando a bateria chega a 10% descarregando, aparece um aviso (`bateria-baixa`).

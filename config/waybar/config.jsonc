@@ -23,6 +23,7 @@
         "idle_inhibitor",
         "custom/sep",
         "cpu",
+        "temperature",
         "memory",
         "disk",
         "custom/sep",
@@ -113,6 +114,17 @@
 
     "cpu": {
         "format": "CPU: {usage}%",
+        "tooltip": false
+    },
+
+    "temperature": {
+        // Pacote da CPU (coretemp). Caminho estável: o número do hwmonN muda entre boots.
+        "hwmon-path-abs": "/sys/devices/platform/coretemp.0/hwmon",
+        "input-filename": "temp1_input",
+        "critical-threshold": 85,
+        "interval": 5,
+        "format": "Temp: {temperatureC}°C",
+        "format-critical": "Temp: {temperatureC}°C",
         "tooltip": false
     },
 
