@@ -74,8 +74,9 @@ hl.curve("easeOutQuint", { type = "bezier", points = { { 0.23, 1 }, { 0.32, 1 } 
 
 -- WINDOWS
 hl.animation({ leaf = "windows", enabled = true, speed = 4, bezier = "smooth", style = "popin 95%" })
-hl.animation({ leaf = "windowsIn", enabled = true, speed = 4, bezier = "smooth", style = "popin 85%" })
-hl.animation({ leaf = "windowsOut", enabled = true, speed = 3, bezier = "quick", style = "popin 90%" })
+-- Abrir: a janela sobe vinda da borda de baixo. Fechar: sobe e sai pela borda de cima.
+hl.animation({ leaf = "windowsIn", enabled = true, speed = 4, bezier = "smooth", style = "slide bottom" })
+hl.animation({ leaf = "windowsOut", enabled = true, speed = 3, bezier = "quick", style = "slide top" })
 hl.animation({ leaf = "windowsMove", enabled = true, speed = 3, bezier = "quick" })
 
 -- WORKSPACES
