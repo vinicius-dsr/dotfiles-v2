@@ -44,8 +44,10 @@ adw-gtk-theme
 librewolf
 # Áudio, mídia, brilho
 pipewire
+pipewire-alsa
 pipewire-pulse
 wireplumber
+sof-firmware
 pamixer
 pavucontrol
 playerctl
